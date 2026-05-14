@@ -12,6 +12,7 @@
 
     // Use ZEN_DICT if available, fallback to basic words
     var dict = (typeof ZEN_DICT !== 'undefined' && ZEN_DICT.length > 0) ? ZEN_DICT : ["hello", "world", "code", "database", "query", "system"];
+    var paragraphText = (typeof ZEN_PARAGRAPH !== 'undefined') ? ZEN_PARAGRAPH : "The quick brown fox jumps over the lazy dog.";
 
     var currentText = "";
     var chars = [];
@@ -19,12 +20,21 @@
     var startTime = 0;
     var errors = 0;
     var isVisible = false;
+    var currentMode = 'endless'; // default
 
     // Toggle button references
     var toggleBtn = document.getElementById('zen-toggle-btn');
     var toggleText = document.getElementById('zen-toggle-text');
 
     if (toggleBtn) toggleBtn.style.display = 'inline-block';
+
+    window.changeZenMode = function(mode) {
+        currentMode = mode;
+        if (isVisible) {
+            initGame(false);
+            textDiv.focus();
+        }
+    };
 
     function generateWords(count) {
         var res = [];
@@ -36,7 +46,11 @@
 
     function initGame(append) {
         if (!append) {
-            currentText = generateWords(15);
+            if (currentMode === 'paragraph') {
+                currentText = paragraphText.trim();
+            } else {
+                currentText = generateWords(15);
+            }
             textDiv.innerHTML = '';
             chars = [];
             currentIndex = 0;
@@ -44,6 +58,7 @@
             errors = 0;
             statsDiv.classList.add('hidden');
         } else {
+            if (currentMode === 'paragraph') return; // Do not append in paragraph mode
             currentText += " " + generateWords(10);
             var spaceSpan = document.createElement('span');
             spaceSpan.className = 'zen-char';

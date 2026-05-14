@@ -42,6 +42,20 @@ function cycleTheme() {
     var next = c === 'dark' ? 'light' : c === 'light' ? 'xea' : 'dark';
     h.setAttribute('data-theme', next);
     localStorage.setItem('theme', next);
+    
+    // Toggle darkreader-lock
+    var metaId = 'darkreader-lock-meta';
+    var existingMeta = document.getElementById(metaId);
+    if (next === 'dark' || next === 'xea') {
+        if (!existingMeta) {
+            var meta = document.createElement('meta');
+            meta.name = 'darkreader-lock';
+            meta.id = metaId;
+            document.head.appendChild(meta);
+        }
+    } else {
+        if (existingMeta) existingMeta.remove();
+    }
     var icon = document.getElementById('theme-icon');
     if (icon) {
         icon.className = next === 'dark' ? 'bi bi-moon-fill'

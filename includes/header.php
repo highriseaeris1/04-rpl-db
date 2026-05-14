@@ -58,12 +58,17 @@ $show_sidebar = $show_sidebar ?? false;
     (function () {
         var h = document.documentElement;
         var s = localStorage.getItem('theme');
+        var theme = 'dark';
         if (s === 'light' || s === 'dark' || s === 'xea') {
-            h.setAttribute('data-theme', s);
+            theme = s;
         } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-            h.setAttribute('data-theme', 'light');
-        } else {
-            h.setAttribute('data-theme', 'dark');
+            theme = 'light';
+        }
+        h.setAttribute('data-theme', theme);
+        
+        // Prevent Dark Reader extension from ruining dark/xea themes
+        if (theme === 'dark' || theme === 'xea') {
+            document.write('<meta name="darkreader-lock" id="darkreader-lock-meta">');
         }
     })();
     </script>
