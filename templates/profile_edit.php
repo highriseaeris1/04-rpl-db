@@ -3,9 +3,13 @@
  * templates/profile_edit.php - Profile editor with image crop
  * @package DBDashboard
  */
-$pfp_src = !empty($profile['pfp_base64'])
-    ? 'data:image/png;base64,' . $profile['pfp_base64']
-    : '';
+$pfp_src = '';
+if (!empty($profile['pfp_base64'])) {
+    $b64 = $profile['pfp_base64'];
+    // Auto-detect: JPEG starts with /9j, PNG with iVBOR
+    $mime = (strpos($b64, '/9j') === 0) ? 'image/jpeg' : 'image/png';
+    $pfp_src = 'data:' . $mime . ';base64,' . $b64;
+}
 ?>
 
 <div class="hero">
@@ -196,12 +200,16 @@ $pfp_src = !empty($profile['pfp_base64'])
     };
 
     window.applyCrop = function() {
-        // Extract circular region to a new canvas
+        // Extract the visible region as a square crop (no circular clip for storage)
         var out = document.createElement('canvas');
         var outSize = CIRCLE_R * 2;
         out.width = outSize;
         out.height = outSize;
         var oc = out.getContext('2d');
+
+        // Fill with solid background (avoids transparent PNG issues)
+        oc.fillStyle = '#1e1e2e';
+        oc.fillRect(0, 0, outSize, outSize);
 
         // Clip to circle
         oc.beginPath();
@@ -214,8 +222,8 @@ $pfp_src = !empty($profile['pfp_base64'])
         var sy = offsetY - (CANVAS_SIZE / 2 - CIRCLE_R);
         oc.drawImage(cropImg, sx, sy, cropImg.width * scale, cropImg.height * scale);
 
-        // Get base64
-        var dataUrl = out.toDataURL('image/png');
+        // Output as JPEG (much smaller than PNG, no transparency issues)
+        var dataUrl = out.toDataURL('image/jpeg', 0.85);
         document.getElementById('pfp-cropped-data').value = dataUrl;
 
         // Update preview

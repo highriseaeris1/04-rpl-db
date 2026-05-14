@@ -28,8 +28,10 @@ $is_security = in_array($current_page, $security_pages, true);
 
     <!-- User profile -->
     <a href="profile.php" class="sidebar-profile" id="sidebar-profile">
-        <?php if ($has_pfp): ?>
-            <img src="data:image/png;base64,<?= $admin_pfp ?>" alt="PFP" class="sidebar-pfp">
+        <?php if ($has_pfp):
+            $pfp_mime = (strpos($admin_pfp, '/9j') === 0) ? 'image/jpeg' : 'image/png';
+        ?>
+            <img src="data:<?= $pfp_mime ?>;base64,<?= $admin_pfp ?>" alt="PFP" class="sidebar-pfp">
         <?php else: ?>
             <div class="sidebar-pfp sidebar-pfp-placeholder"><i class="bi bi-person-fill"></i></div>
         <?php endif; ?>

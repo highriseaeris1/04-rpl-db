@@ -174,8 +174,10 @@ require_once __DIR__ . '/includes/header.php';
     ?>
     <div class="dash-card" style="cursor:pointer;" onclick="showAdmin(<?= $a['id'] ?>)">
         <div class="card-top">
-            <?php if ($has_pic): ?>
-                <img src="data:image/png;base64,<?= $a['pfp_base64'] ?>" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--glass);">
+            <?php if ($has_pic):
+                $card_mime = (strpos($a['pfp_base64'], '/9j') === 0) ? 'image/jpeg' : 'image/png';
+            ?>
+                <img src="data:<?= $card_mime ?>;base64,<?= $a['pfp_base64'] ?>" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--glass);">
             <?php else: ?>
                 <div style="width:36px;height:36px;border-radius:50%;background:var(--surface-1);border:2px solid var(--glass);display:flex;align-items:center;justify-content:center;color:var(--overlay);font-size:1.1rem;">
                     <i class="bi bi-person-fill"></i>
@@ -210,7 +212,7 @@ var admins = <?= json_encode(array_map(function($a) {
         'totp_enabled' => (bool)$a['totp_enabled'],
         'created_at' => $a['created_at'],
         'has_pfp' => !empty($a['pfp_base64']),
-        'pfp' => !empty($a['pfp_base64']) ? 'data:image/png;base64,' . $a['pfp_base64'] : ''
+        'pfp' => !empty($a['pfp_base64']) ? 'data:' . ((strpos($a['pfp_base64'], '/9j') === 0) ? 'image/jpeg' : 'image/png') . ';base64,' . $a['pfp_base64'] : ''
     ];
 }, $admin_list), JSON_HEX_TAG) ?>;
 

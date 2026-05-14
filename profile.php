@@ -21,28 +21,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
     $pronouns = trim($_POST['pronouns'] ?? '');
     $about = trim($_POST['about'] ?? '');
 
-    // Handle PFP - prefer cropped base64 from canvas, fallback to file upload
+    // Handle PFP - cropped base64 from canvas
     $pfp_b64 = $_SESSION['pfp_base64'] ?? '';
     $cropped = $_POST['pfp_cropped'] ?? '';
-    if (!empty($cropped) && strpos($cropped, 'data:image/') === 0) {
-        // Extract base64 from data URI (data:image/png;base64,xxxx)
-        $parts = explode(',', $cropped, 2);
-        if (count($parts) === 2) {
-            $decoded = base64_decode($parts[1], true);
+    if (!empty($cropped)) {
+        // Accept data:image/jpeg;base64,... or data:image/png;base64,...
+        if (preg_match('#^data:image/(jpeg|png|webp);base64,(.+)$#s', $cropped, $m)) {
+            $raw_b64 = $m[2];
+            $decoded = base64_decode($raw_b64, true);
             if ($decoded !== false && strlen($decoded) <= 2 * 1024 * 1024) {
-                $pfp_b64 = $parts[1];
+                $pfp_b64 = $raw_b64;
             } else {
                 $msg = 'Cropped image too large (max 2MB).';
                 $msg_type = 'danger';
             }
-        }
-    } elseif (!empty($_FILES['pfp']['tmp_name']) && $_FILES['pfp']['error'] === UPLOAD_ERR_OK) {
-        $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        $type = mime_content_type($_FILES['pfp']['tmp_name']);
-        if (in_array($type, $allowed, true) && $_FILES['pfp']['size'] <= 2 * 1024 * 1024) {
-            $pfp_b64 = base64_encode(file_get_contents($_FILES['pfp']['tmp_name']));
         } else {
-            $msg = 'Invalid image. Max 2MB, JPG/PNG/GIF/WebP only.';
+            $msg = 'Invalid image data.';
             $msg_type = 'danger';
         }
     }
