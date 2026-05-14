@@ -67,8 +67,8 @@ $is_security = in_array($current_page, $security_pages, true);
         </a>
 
         <div class="sidebar-section">Fun</div>
-        <a href="flappy.php" class="sidebar-link <?= $current_page === 'flappy.php' ? 'active' : '' ?>">
-            <i class="bi bi-joystick"></i><span>Flappy Bird</span>
+        <a href="games.php" class="sidebar-link <?= $current_page === 'games.php' ? 'active' : '' ?>">
+            <i class="bi bi-controller"></i><span>Minigames</span>
         </a>
     </nav>
 

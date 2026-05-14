@@ -487,7 +487,23 @@ select.form-control { cursor:pointer; }
 }
 .theme-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
-/* --- 20. FLAPPY BIRD --- */
+/* --- 20. MINIGAMES --- */
+.game-tabs {
+    display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;
+    margin-bottom:1.5rem;
+}
+.game-tab {
+    background:var(--surface-1); border:1px solid var(--glass);
+    color:var(--subtext); padding:0.5rem 1rem; border-radius:var(--radius-sm);
+    cursor:pointer; font:inherit; font-size:0.8rem; font-weight:600;
+    transition:var(--tr); display:inline-flex; align-items:center; gap:0.4rem;
+}
+.game-tab:hover { color:var(--lavender); border-color:rgba(180,190,254,0.3); }
+.game-tab.active {
+    background:var(--lavender); color:#11111b; border-color:var(--lavender);
+}
+.game-panel { display:none; animation:fadeInUp 0.3s ease; }
+.game-panel.active { display:block; }
 .game-container {
     display:flex; flex-direction:column; align-items:center; gap:1rem;
 }
@@ -497,10 +513,50 @@ select.form-control { cursor:pointer; }
     max-width:100%;
 }
 .game-score {
-    font-size:1.4rem; font-weight:700; color:var(--lavender);
+    font-size:1.2rem; font-weight:700; color:var(--lavender);
     font-variant-numeric:tabular-nums;
 }
-.game-over-text { font-size:1.2rem; font-weight:700; color:var(--red); }
+/* Memory cards */
+.memory-grid {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem;
+    max-width:360px; width:100%;
+}
+.memory-card {
+    aspect-ratio:1; perspective:600px; cursor:pointer;
+}
+.memory-card-inner {
+    position:relative; width:100%; height:100%;
+    transition:transform 0.4s ease; transform-style:preserve-3d;
+}
+.memory-card.flipped .memory-card-inner { transform:rotateY(180deg); }
+.memory-card-front, .memory-card-back {
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:var(--radius-sm); display:flex;
+    align-items:center; justify-content:center; font-size:1.4rem;
+    border:1px solid var(--glass);
+}
+.memory-card-front {
+    background:var(--surface-1); color:var(--overlay);
+}
+.memory-card-back {
+    background:linear-gradient(135deg,var(--mauve),var(--lavender));
+    color:#11111b; transform:rotateY(180deg);
+}
+.memory-card.matched .memory-card-back {
+    background:linear-gradient(135deg,var(--green),var(--teal,#94e2d5));
+}
+.memory-card.matched { pointer-events:none; opacity:0.7; }
+/* Reaction timer */
+.reaction-box {
+    width:100%; max-width:400px; height:250px; border-radius:var(--radius-md);
+    overflow:hidden; cursor:pointer; border:2px solid var(--glass);
+}
+.reaction-inner {
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    font-size:1.5rem; font-weight:700; background:var(--surface-1); color:var(--text);
+    transition:background 0.15s ease, color 0.15s ease;
+    user-select:none;
+}
 
 /* --- 21. FOOTER --- */
 .site-footer {

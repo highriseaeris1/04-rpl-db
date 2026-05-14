@@ -20,17 +20,20 @@
 
     // Game state
     var bird = { x: 80, y: H / 2, w: 24, h: 18, vy: 0 };
-    var gravity  = 0.35;
-    var flapPow  = -6.5;
+    var gravity  = 0.25;
+    var flapPow  = -5.5;
     var pipes    = [];
     var pipeW    = 48;
-    var gap      = 140;
-    var pipeFreq = 100; // frames between pipes
+    var gap      = 145;
+    var pipeFreq = 120; // frames between pipes
     var frame    = 0;
     var score    = 0;
     var state    = 'idle'; // idle | play | dead
     var groundY  = H - 30;
-    var speed    = 2.5;
+    var speed    = 1.8;
+    var lastTime = 0;
+    var TARGET_FPS = 60;
+    var DT_CAP = 1000 / TARGET_FPS;
 
     // Create a new pipe pair
     function spawnPipe() {
@@ -173,10 +176,10 @@
             }
         }
 
-        // Increase difficulty
-        if (score > 0 && score % 5 === 0) {
-            speed = 2.5 + (score / 5) * 0.3;
-            if (gap > 110) gap = 140 - score;
+        // Increase difficulty (slower ramp)
+        if (score > 0 && score % 7 === 0) {
+            speed = 1.8 + (score / 7) * 0.2;
+            if (gap > 115) gap = 145 - score;
         }
     }
 
@@ -199,8 +202,8 @@
             bird.vy = 0;
             pipes = [];
             score = 0;
-            speed = 2.5;
-            gap = 140;
+            speed = 1.8;
+            gap = 145;
             frame = 0;
             state = 'play';
             document.getElementById('score').textContent = '0';
@@ -218,10 +221,15 @@
         if (e.code === 'Space') { e.preventDefault(); flap(); }
     });
 
-    // Game loop
-    function loop() {
-        update();
-        draw();
+    // Game loop with delta-time cap (prevents too-fast on 120/144Hz monitors)
+    function loop(ts) {
+        if (!lastTime) lastTime = ts;
+        var dt = ts - lastTime;
+        if (dt >= DT_CAP) {
+            lastTime = ts;
+            update();
+            draw();
+        }
         requestAnimationFrame(loop);
     }
 
