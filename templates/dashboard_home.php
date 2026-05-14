@@ -62,3 +62,16 @@
         </a>
     <?php endforeach; ?>
 </div>
+
+<!-- Zen Mode Typing Test (Easter Egg) -->
+<div id="zen-typing-area" class="zen-typing-hidden">
+    <div class="zen-typing-text" id="zen-text" tabindex="0"></div>
+    <div class="zen-typing-stats text-sm text-muted hidden" id="zen-stats">
+        WPM: <span id="zen-wpm" style="color:var(--text)">0</span> &middot; 
+        Acc: <span id="zen-acc" style="color:var(--text)">100%</span>
+    </div>
+</div>
+
+<script>
+<?php readfile(__DIR__ . '/../assets/js/zentype.js'); ?>
+</script>

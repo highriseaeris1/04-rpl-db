@@ -802,6 +802,26 @@ select.form-control { cursor:pointer; }
 .modal-box .form-group { text-align:left; }
 .modal-box .section-label { text-align:center; }
 
+/* --- 30. ZEN TYPING TEST (EASTER EGG) --- */
+#zen-typing-area {
+    margin: 4rem auto 2rem auto; max-width: 650px; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity 1.5s ease-in-out;
+}
+#zen-typing-area.zen-visible { opacity: 1; pointer-events: auto; }
+.zen-typing-text {
+    font-size: 1.25rem; color: var(--overlay); font-family: monospace;
+    line-height: 1.6; letter-spacing: 1px; user-select: none; outline: none;
+    margin-bottom: 1rem;
+}
+.zen-typing-text .zen-char { transition: color 0.1s, background 0.1s; }
+.zen-typing-text .zen-char.correct { color: var(--green); }
+.zen-typing-text .zen-char.incorrect { color: var(--red); background: rgba(243,139,168,0.2); border-radius: 2px; }
+.zen-typing-text .zen-char.active {
+    color: var(--text); background: rgba(180,190,254,0.15); border-radius: 2px;
+    box-shadow: 0 2px 0 var(--lavender);
+}
+.zen-typing-stats { font-family: monospace; letter-spacing: 1px; }
+
 /* --- 28. NETWORK INFO BUBBLE (floating bottom) --- */
 .network-bar {
     position:fixed; bottom:1rem; right:1rem;
