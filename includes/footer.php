@@ -103,12 +103,11 @@ function toggleSidebar() {
 function updateOverlay() {
     var sb = document.getElementById('sidebar');
     var ov = document.getElementById('sidebar-overlay');
-    if (!ov || !sb) return;
-    if (sb.classList.contains('open') && window.innerWidth <= 768) {
-        ov.style.display = 'block';
-    } else {
-        ov.style.display = 'none';
-    }
+    var mb = document.getElementById('mobile-menu-btn');
+    var isMobile = window.innerWidth <= 768;
+    var isOpen = sb && sb.classList.contains('open');
+    if (ov) ov.style.display = (isOpen && isMobile) ? 'block' : 'none';
+    if (mb) mb.style.display = (isOpen && isMobile) ? 'none' : '';
 }
 
 // Restore sidebar state (desktop only)
