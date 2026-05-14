@@ -50,8 +50,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
         $nip      = trim($_POST['nip'] ?? '');
         $fullname = trim($_POST['fullname'] ?? '');
 
+        // --- INPUT VALIDATION ---
         if (empty($username) || empty($password) || empty($nip) || empty($fullname)) {
             $message = 'All fields are required.';
+            $msg_type = 'danger';
+            $step = 'create';
+        } elseif (!preg_match('/^[a-zA-Z0-9_]+$/', $username) || strlen($username) > 50) {
+            // Username: alphanumeric + underscore only, max 50 chars
+            $message = 'Username must be alphanumeric (a-z, 0-9, _) and max 50 characters.';
+            $msg_type = 'danger';
+            $step = 'create';
+        } elseif (!preg_match('/^[0-9]+$/', $nip) || strlen($nip) > 20) {
+            // NIP: digits only, max 20 chars
+            $message = 'NIP must be numeric and max 20 characters.';
+            $msg_type = 'danger';
+            $step = 'create';
+        } elseif (strlen($fullname) > 100) {
+            $message = 'Full name must be max 100 characters.';
+            $msg_type = 'danger';
+            $step = 'create';
+        } elseif (strlen($password) < 4) {
+            $message = 'Password must be at least 4 characters.';
             $msg_type = 'danger';
             $step = 'create';
         } else {
@@ -61,9 +80,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
                 $msg_type = 'danger';
             } else {
                 $master = get_master_connection($db_name);
-                $hashed = md5($password); // Sprint DBs use MD5
+                $hashed = md5($password); // Sprint DBs use MD5 (legacy requirement)
 
-                // Insert into users table
+                // Insert into users table (prepared statement - safe from SQLi)
                 $stmt = $master->prepare('INSERT INTO users (username, password, role) VALUES (?, ?, ?)');
                 $role = $code_data['target_role'];
                 $stmt->bind_param('sss', $username, $hashed, $role);
@@ -98,7 +117,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
                     $msg_type = 'success';
                     $step = 'result';
                 } else {
-                    $message = 'Error: ' . $stmt->error;
+                    // SECURITY: Do not expose raw DB error to user
+                    error_log('generate_user insert error: ' . $stmt->error);
+                    $message = 'Failed to create user. Username may already exist.';
                     $msg_type = 'danger';
                     $step = 'create';
                     $stmt->close();

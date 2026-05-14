@@ -14,11 +14,21 @@
 
 init_session();
 
-// Security headers
+// Security headers (centralized here, not duplicated in .htaccess)
+// Cache-Control: prevent Chrome from caching error pages after Anubis challenge
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+// Prevent MIME sniffing
 header('X-Content-Type-Options: nosniff');
+// Allow framing only from same origin
 header('X-Frame-Options: SAMEORIGIN');
-header('Referrer-Policy: strict-origin-when-cross-origin');
+// Referrer: 'same-origin' is Anubis-compatible (no referrer sent cross-origin)
+header('Referrer-Policy: same-origin');
+// Anti-crawl
 header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex');
+// CSP: explicitly allow same-origin form submissions and inline styles/scripts
+// This prevents Chrome from blocking form posts after Anubis challenge redirects
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https://api.qrserver.com; form-action 'self'; frame-ancestors 'self';");
 
 $page_title   = $page_title   ?? 'DB Dashboard';
 $show_sidebar = $show_sidebar ?? false;

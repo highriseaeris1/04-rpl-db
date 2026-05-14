@@ -26,7 +26,21 @@ if ($is_full && $_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csr
         $p = $_POST['password'] ?? '';
         $d = trim($_POST['display_name'] ?? '');
         $l = $_POST['access_level'] ?? 'semi';
-        if ($u && $p) {
+
+        // Input validation
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $u) || strlen($u) > 50) {
+            $msg = 'Username must be alphanumeric (a-z, 0-9, _), max 50 chars.';
+            $msg_type = 'danger';
+        } elseif (strlen($p) < 6) {
+            $msg = 'Password must be at least 6 characters.';
+            $msg_type = 'danger';
+        } elseif (!in_array($l, ['full', 'semi'], true)) {
+            $msg = 'Invalid access level.';
+            $msg_type = 'danger';
+        } elseif (strlen($d) > 100) {
+            $msg = 'Display name max 100 characters.';
+            $msg_type = 'danger';
+        } else {
             $h = password_hash($p, PASSWORD_BCRYPT);
             $stmt = $conn->prepare('INSERT INTO admins (username, password_hash, display_name, access_level) VALUES (?, ?, ?, ?)');
             $stmt->bind_param('ssss', $u, $h, $d, $l);
@@ -34,7 +48,9 @@ if ($is_full && $_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csr
                 $msg = 'Admin created.';
                 $msg_type = 'success';
             } else {
-                $msg = 'Error: ' . $stmt->error;
+                // Do not expose raw DB error
+                error_log('users.php create error: ' . $stmt->error);
+                $msg = 'Failed to create admin. Username may already exist.';
                 $msg_type = 'danger';
             }
             $stmt->close();

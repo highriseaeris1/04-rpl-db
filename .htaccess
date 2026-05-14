@@ -41,11 +41,13 @@ RewriteCond %{HTTP_USER_AGENT} (Googlebot|bingbot|Baiduspider|YandexBot|Sogou|Ex
 RewriteRule .* - [F,L]
 
 # ---------------------------------------------------------------
-# 5. ANTI-CRAWLER - HTTP HEADER
+# 5. HEADERS (non-PHP responses only, PHP headers set in header.php)
 # ---------------------------------------------------------------
 <IfModule mod_headers.c>
+    # Anti-crawl for non-PHP assets (error pages, etc)
     Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
-    Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "SAMEORIGIN"
-    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    # Prevent Chrome from caching error pages (fixes Anubis challenge issues)
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
 </IfModule>
+
