@@ -437,6 +437,23 @@ select.form-control { cursor:pointer; }
     opacity:0; transition:var(--tr); color:#fff; font-size:1.2rem; z-index:1;
 }
 .pfp-upload-wrap:hover .pfp-upload-overlay { opacity:1; }
+/* Crop modal */
+#crop-container {
+    position:relative; width:300px; height:300px; margin:0 auto;
+    border-radius:var(--radius-md); overflow:hidden;
+    background:var(--surface-1); border:1px solid var(--glass);
+    cursor:grab; user-select:none;
+}
+#crop-container:active { cursor:grabbing; }
+#crop-canvas { display:block; width:300px; height:300px; }
+#crop-zoom-slider {
+    -webkit-appearance:none; appearance:none; height:4px;
+    background:var(--glass); border-radius:2px; outline:none;
+}
+#crop-zoom-slider::-webkit-slider-thumb {
+    -webkit-appearance:none; width:14px; height:14px;
+    border-radius:50%; background:var(--lavender); cursor:pointer;
+}
 
 /* --- 18. INVITE CODE --- */
 .invite-code-display {
