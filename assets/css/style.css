@@ -92,7 +92,7 @@
 
 /* --- 4. RESET & BASE --- */
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-html { scroll-behavior:smooth; }
+html { scroll-behavior:smooth; font-size:125%; }
 body {
     font-family:'Outfit',sans-serif;
     background:var(--bg);
@@ -177,22 +177,27 @@ a:hover { color:var(--blue); }
 }
 .sidebar-toggle:hover { color:var(--lavender); }
 .sidebar-profile {
-    padding:1rem; display:flex; align-items:center; gap:0.75rem;
+    padding:0.75rem 1rem; display:flex; align-items:center; gap:0.6rem;
     border-bottom:1px solid var(--glass); cursor:pointer;
     transition:var(--tr); position:relative;
 }
 .sidebar-profile:hover { background:var(--surface-1); }
 .sidebar-pfp {
-    width:36px; height:36px; border-radius:50%;
+    width:32px; height:32px; border-radius:50%;
     object-fit:cover; border:2px solid var(--glass);
     flex-shrink:0; background:var(--surface-1);
 }
+.sidebar-pfp-placeholder {
+    display:flex; align-items:center; justify-content:center;
+    color:var(--overlay); font-size:1rem; background:var(--surface-1);
+}
+.sidebar-profile-text { min-width:0; flex:1; }
 .sidebar-name {
-    font-size:0.85rem; font-weight:600;
+    font-size:0.72rem; font-weight:600;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .sidebar-role {
-    font-size:0.65rem; color:var(--overlay);
+    font-size:0.55rem; color:var(--overlay);
     text-transform:uppercase; letter-spacing:1px;
 }
 /* Profile dropdown */

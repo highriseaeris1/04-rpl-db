@@ -1,6 +1,10 @@
 <?php
 /**
- * users.php - Admin user management
+ * users.php - Admin user management with clickable profiles
+ *
+ * - Full access: CRUD admins (cannot edit admins with equal 'full' privilege)
+ * - Semi access: view-only list + click to see profiles
+ *
  * @package DBDashboard
  */
 
@@ -14,10 +18,11 @@ require_once __DIR__ . '/config/database.php';
 require_admin();
 
 $is_full = ($_SESSION['access_level'] === 'full');
+$my_id   = $_SESSION['admin_id'];
 $msg = '';
 $msg_type = '';
 
-// Handle CRUD operations (full access only)
+// Handle CRUD (full access only)
 if ($is_full && $_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ?? '')) {
     $action = $_POST['action'] ?? '';
 
@@ -27,18 +32,14 @@ if ($is_full && $_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csr
         $d = trim($_POST['display_name'] ?? '');
         $l = $_POST['access_level'] ?? 'semi';
 
-        // Input validation
         if (!preg_match('/^[a-zA-Z0-9_]+$/', $u) || strlen($u) > 50) {
-            $msg = 'Username must be alphanumeric (a-z, 0-9, _), max 50 chars.';
+            $msg = 'Username must be alphanumeric, max 50 chars.';
             $msg_type = 'danger';
         } elseif (strlen($p) < 6) {
             $msg = 'Password must be at least 6 characters.';
             $msg_type = 'danger';
         } elseif (!in_array($l, ['full', 'semi'], true)) {
             $msg = 'Invalid access level.';
-            $msg_type = 'danger';
-        } elseif (strlen($d) > 100) {
-            $msg = 'Display name max 100 characters.';
             $msg_type = 'danger';
         } else {
             $h = password_hash($p, PASSWORD_BCRYPT);
@@ -48,27 +49,41 @@ if ($is_full && $_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csr
                 $msg = 'Admin created.';
                 $msg_type = 'success';
             } else {
-                // Do not expose raw DB error
-                error_log('users.php create error: ' . $stmt->error);
-                $msg = 'Failed to create admin. Username may already exist.';
+                error_log('users.php create: ' . $stmt->error);
+                $msg = 'Failed. Username may already exist.';
                 $msg_type = 'danger';
             }
             $stmt->close();
         }
     } elseif ($action === 'delete') {
         $id = (int) ($_POST['user_id'] ?? 0);
-        if ($id && $id !== $_SESSION['admin_id']) {
+        // Cannot delete self or other full-access admins
+        $stmt = $conn->prepare('SELECT access_level FROM admins WHERE id = ?');
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $target = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if ($id && $id !== $my_id && $target && $target['access_level'] !== 'full') {
             $stmt = $conn->prepare('DELETE FROM admins WHERE id = ?');
             $stmt->bind_param('i', $id);
             $stmt->execute();
             $stmt->close();
             $msg = 'Admin deleted.';
             $msg_type = 'success';
+        } else {
+            $msg = 'Cannot delete this admin.';
+            $msg_type = 'danger';
         }
     } elseif ($action === 'update_level') {
         $id = (int) ($_POST['user_id'] ?? 0);
         $level = $_POST['access_level'] ?? 'semi';
-        if ($id && in_array($level, ['full','semi'], true)) {
+        // Cannot change another full-access admin
+        $stmt = $conn->prepare('SELECT access_level FROM admins WHERE id = ?');
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $target = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if ($id && in_array($level, ['full','semi'], true) && ($id === $my_id || $target['access_level'] !== 'full')) {
             $stmt = $conn->prepare('UPDATE admins SET access_level = ? WHERE id = ?');
             $stmt->bind_param('si', $level, $id);
             $stmt->execute();
@@ -79,8 +94,147 @@ if ($is_full && $_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csr
     }
 }
 
-$admins = $conn->query('SELECT id, username, display_name, access_level, created_at FROM admins ORDER BY id');
+// Fetch all admins
+$admins = $conn->query('SELECT id, username, display_name, pronouns, about, access_level, pfp_base64, totp_enabled, created_at FROM admins ORDER BY id');
+$admin_list = [];
+while ($a = $admins->fetch_assoc()) {
+    $admin_list[] = $a;
+}
 
 require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/templates/user_management.php';
-require_once __DIR__ . '/includes/footer.php';
+?>
+
+<div class="hero">
+    <div class="hero-icon"><i class="bi bi-people-fill"></i></div>
+    <h1>Admin Users</h1>
+    <p class="subtitle"><?= $is_full ? 'Manage admin accounts' : 'View admin accounts' ?></p>
+</div>
+
+<?php if ($msg): ?>
+    <div class="alert alert-<?= $msg_type ?>"><?= e($msg) ?></div>
+<?php endif; ?>
+
+<?php if ($is_full): ?>
+<details class="glass-card-sm mb-2">
+    <summary style="font-weight:600;font-size:0.8rem;"><i class="bi bi-person-plus"></i> Create Admin</summary>
+    <form method="POST" class="mt-1">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="create">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.5rem;">
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Username</label>
+                <input type="text" class="form-control" name="username" required pattern="[a-zA-Z0-9_]+" maxlength="50">
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-control" name="password" required minlength="6">
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Display Name</label>
+                <input type="text" class="form-control" name="display_name" maxlength="100">
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Access</label>
+                <select class="form-control" name="access_level">
+                    <option value="semi">Semi</option>
+                    <option value="full">Full</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success btn-sm mt-1"><i class="bi bi-plus"></i> Create</button>
+    </form>
+</details>
+<?php endif; ?>
+
+<!-- Admin cards grid -->
+<div class="dash-grid">
+    <?php foreach ($admin_list as $a):
+        $has_pic = !empty($a['pfp_base64']);
+        $can_edit = $is_full && ($a['access_level'] !== 'full' || $a['id'] == $my_id);
+    ?>
+    <div class="dash-card" style="cursor:pointer;" onclick="showAdmin(<?= $a['id'] ?>)">
+        <div class="card-top">
+            <?php if ($has_pic): ?>
+                <img src="data:image/png;base64,<?= $a['pfp_base64'] ?>" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--glass);">
+            <?php else: ?>
+                <div style="width:36px;height:36px;border-radius:50%;background:var(--surface-1);border:2px solid var(--glass);display:flex;align-items:center;justify-content:center;color:var(--overlay);font-size:1.1rem;">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+            <?php endif; ?>
+            <span class="status-badge <?= $a['access_level'] === 'full' ? 'status-online' : 'status-offline' ?>" style="font-size:0.6rem;">
+                <div class="status-dot"></div><?= e($a['access_level']) ?>
+            </span>
+        </div>
+        <div class="card-body">
+            <h3><?= e($a['display_name'] ?: $a['username']) ?></h3>
+            <p>@<?= e($a['username']) ?><?= $a['pronouns'] ? ' &middot; ' . e($a['pronouns']) : '' ?></p>
+        </div>
+    </div>
+    <?php endforeach; ?>
+</div>
+
+<!-- Admin detail modal -->
+<div class="modal-backdrop" id="admin-modal">
+    <div class="modal-box" id="admin-modal-content"></div>
+</div>
+
+<script>
+var admins = <?= json_encode(array_map(function($a) {
+    return [
+        'id' => $a['id'],
+        'username' => $a['username'],
+        'display_name' => $a['display_name'] ?: $a['username'],
+        'pronouns' => $a['pronouns'] ?? '',
+        'about' => $a['about'] ?? '',
+        'access_level' => $a['access_level'],
+        'totp_enabled' => (bool)$a['totp_enabled'],
+        'created_at' => $a['created_at'],
+        'has_pfp' => !empty($a['pfp_base64']),
+        'pfp' => !empty($a['pfp_base64']) ? 'data:image/png;base64,' . $a['pfp_base64'] : ''
+    ];
+}, $admin_list), JSON_HEX_TAG) ?>;
+
+var isFull = <?= $is_full ? 'true' : 'false' ?>;
+var myId = <?= $my_id ?>;
+
+function showAdmin(id) {
+    var a = admins.find(function(x){ return x.id === id; });
+    if (!a) return;
+    var canEdit = isFull && (a.access_level !== 'full' || a.id === myId);
+    var pfpHtml = a.has_pfp
+        ? '<img src="' + a.pfp + '" class="pfp-large">'
+        : '<div class="pfp-large" style="display:flex;align-items:center;justify-content:center;background:var(--surface-1);color:var(--overlay);font-size:2rem;"><i class="bi bi-person-fill"></i></div>';
+
+    var html = '<div class="text-center">' + pfpHtml + '</div>'
+        + '<h2 style="text-align:center;font-size:1.1rem;margin:0.5rem 0 0.2rem;">' + esc(a.display_name) + '</h2>'
+        + '<p class="text-center text-muted text-sm">@' + esc(a.username)
+        + (a.pronouns ? ' &middot; ' + esc(a.pronouns) : '') + '</p>';
+
+    if (a.about) html += '<p class="text-sm" style="margin:0.75rem 0;padding:0.5rem;background:var(--surface-1);border-radius:var(--radius-sm);">' + esc(a.about) + '</p>';
+
+    html += '<div style="margin:0.75rem 0;">';
+    html += '<div class="invite-detail"><span class="label">Access</span><span class="value">' + esc(a.access_level) + '</span></div>';
+    html += '<div class="invite-detail"><span class="label">2FA</span><span class="value">' + (a.totp_enabled ? '<span class="status-badge status-online" style="font-size:0.6rem;"><div class="status-dot"></div>On</span>' : '<span class="status-badge status-offline" style="font-size:0.6rem;"><div class="status-dot"></div>Off</span>') + '</span></div>';
+    html += '<div class="invite-detail"><span class="label">Joined</span><span class="value text-sm">' + esc(a.created_at) + '</span></div>';
+    html += '</div>';
+
+    if (canEdit && a.id !== myId) {
+        html += '<div class="modal-actions">';
+        html += '<form method="POST" style="display:inline;"><?= csrf_field() ?><input type="hidden" name="action" value="update_level"><input type="hidden" name="user_id" value="' + a.id + '"><input type="hidden" name="access_level" value="' + (a.access_level === 'full' ? 'semi' : 'full') + '"><button class="btn btn-warning btn-sm"><i class="bi bi-arrow-repeat"></i> Toggle Access</button></form>';
+        html += '<form method="POST" style="display:inline;" onsubmit="return confirm(\'Delete this admin?\');"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="user_id" value="' + a.id + '"><button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button></form>';
+        html += '</div>';
+    }
+
+    html += '<div class="text-center mt-1"><button class="btn btn-ghost btn-sm" onclick="closeAdmin()">Close</button></div>';
+
+    document.getElementById('admin-modal-content').innerHTML = html;
+    document.getElementById('admin-modal').classList.add('show');
+}
+
+function closeAdmin() { document.getElementById('admin-modal').classList.remove('show'); }
+document.getElementById('admin-modal').addEventListener('click', function(e) { if (e.target === this) closeAdmin(); });
+
+function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+</script>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

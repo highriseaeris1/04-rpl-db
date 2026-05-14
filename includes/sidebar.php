@@ -15,10 +15,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 $admin_name  = $_SESSION['display_name'] ?? $_SESSION['username'] ?? 'Admin';
 $admin_level = $_SESSION['access_level'] ?? 'semi';
 $admin_pfp   = $_SESSION['pfp_base64'] ?? '';
-
-$pfp_src = $admin_pfp
-    ? 'data:image/png;base64,' . $admin_pfp
-    : 'data:image/svg+xml,' . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><circle cx="18" cy="18" r="18" fill="%236c7086"/><text x="18" y="24" text-anchor="middle" fill="%23cdd6f4" font-size="16" font-family="sans-serif">' . strtoupper(substr($admin_name, 0, 1)) . '</text></svg>');
+$has_pfp = !empty($admin_pfp);
 
 $security_pages = ['security.php','totp_setup.php','password.php','settings.php'];
 $is_security = in_array($current_page, $security_pages, true);
@@ -29,10 +26,14 @@ $is_security = in_array($current_page, $security_pages, true);
         <i class="bi bi-list"></i>
     </button>
 
-    <!-- User profile - click goes to profile page -->
+    <!-- User profile -->
     <a href="profile.php" class="sidebar-profile" id="sidebar-profile">
-        <img src="<?= $pfp_src ?>" alt="PFP" class="sidebar-pfp">
-        <div>
+        <?php if ($has_pfp): ?>
+            <img src="data:image/png;base64,<?= $admin_pfp ?>" alt="PFP" class="sidebar-pfp">
+        <?php else: ?>
+            <div class="sidebar-pfp sidebar-pfp-placeholder"><i class="bi bi-person-fill"></i></div>
+        <?php endif; ?>
+        <div class="sidebar-profile-text">
             <div class="sidebar-name"><?= e($admin_name) ?></div>
             <div class="sidebar-role"><?= e($admin_level) ?> access</div>
         </div>
