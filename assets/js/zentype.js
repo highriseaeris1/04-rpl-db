@@ -65,12 +65,23 @@
     function resetAFK() {
         clearTimeout(afkTimer);
         hideZen();
-        afkTimer = setTimeout(showZen, 10000); // 10 seconds AFK
+        afkTimer = setTimeout(showZen, 8000); // 8 seconds AFK
     }
 
-    // Detect mouse move outside the typing area
+    // Detect mouse move outside the typing area (with jitter protection)
+    var lastX = -1, lastY = -1;
     document.addEventListener('mousemove', function(e) {
         if (area.contains(e.target)) return;
+        
+        // Prevent high-DPI mouse micro-jitters from resetting the timer
+        if (lastX !== -1) {
+            var dx = Math.abs(e.clientX - lastX);
+            var dy = Math.abs(e.clientY - lastY);
+            if (dx < 3 && dy < 3) return; // Ignore movements smaller than 3 pixels
+        }
+        lastX = e.clientX;
+        lastY = e.clientY;
+        
         resetAFK();
     });
     
