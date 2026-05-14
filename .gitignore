@@ -1,0 +1,16 @@
+# .gitignore - DB Dashboard iamsochronically.online
+
+# Database credentials and init script - NEVER commit
+database_manager.txt
+
+# Runtime and logs
+*.log
+*.cache
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

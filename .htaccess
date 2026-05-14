@@ -1,0 +1,51 @@
+# Root .htaccess - DB Dashboard
+# Security hardening, bot blocking, directory protection
+
+# ---------------------------------------------------------------
+# 1. DASAR
+# ---------------------------------------------------------------
+Options -Indexes
+DirectoryIndex index.php
+
+# ---------------------------------------------------------------
+# 2. BLOKIR AKSES FOLDER INTERNAL
+# ---------------------------------------------------------------
+RewriteEngine On
+
+# Block direct access to internal PHP directories
+RewriteRule ^config/    - [F,L]
+RewriteRule ^controllers/ - [F,L]
+RewriteRule ^includes/  - [F,L]
+RewriteRule ^templates/ - [F,L]
+RewriteRule ^assets/css/ - [F,L]
+RewriteRule ^assets/js/ - [F,L]
+
+# ---------------------------------------------------------------
+# 3. BLOKIR FILE SENSITIF
+# ---------------------------------------------------------------
+
+# Block dotfiles (.git, .env, .htaccess, etc)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Block sensitive file extensions
+<FilesMatch "\.(txt|sql|md|log|sh|bak|env|ini|yml|yaml|json|xml|dist)$">
+    Require all denied
+</FilesMatch>
+
+# ---------------------------------------------------------------
+# 4. ANTI-CRAWLER - BOT BLOCKING
+# ---------------------------------------------------------------
+RewriteCond %{HTTP_USER_AGENT} (Googlebot|bingbot|Baiduspider|YandexBot|Sogou|Exabot|ia_archiver|MJ12bot|AhrefsBot|SemrushBot|DotBot|PetalBot|GPTBot|ChatGPT|CCBot|anthropic-ai|ClaudeBot|Bytespider|facebookexternalhit) [NC]
+RewriteRule .* - [F,L]
+
+# ---------------------------------------------------------------
+# 5. ANTI-CRAWLER - HTTP HEADER
+# ---------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

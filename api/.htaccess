@@ -1,0 +1,5 @@
+# API directory - allow POST requests from authenticated sessions
+# Block direct GET access to prevent browser exploration
+<LimitExcept POST>
+    Require all denied
+</LimitExcept>
