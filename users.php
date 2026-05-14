@@ -200,6 +200,11 @@ require_once __DIR__ . '/includes/header.php';
     <div class="modal-box" id="admin-modal-content"></div>
 </div>
 
+<!-- PFP fullscreen lightbox -->
+<div id="pfp-lightbox" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:1080;display:none;align-items:center;justify-content:center;cursor:pointer;" onclick="this.style.display='none'">
+    <img id="pfp-lightbox-img" style="max-width:90vw;max-height:90vh;border-radius:50%;border:3px solid var(--glass);box-shadow:0 0 60px rgba(0,0,0,0.5);">
+</div>
+
 <script>
 var admins = <?= json_encode(array_map(function($a) {
     return [
@@ -232,7 +237,7 @@ function showAdmin(id) {
     var canEdit = isFull && a.access_level === 'semi' && a.id !== myId;
 
     var pfpHtml = a.has_pfp
-        ? '<img src="' + a.pfp + '" class="pfp-large">'
+        ? '<img src="' + a.pfp + '" class="pfp-large" style="cursor:pointer;" onclick="showPfpFull(\'' + a.pfp.replace(/'/g, "\\'") + '\')" title="Click to view full">'
         : '<div class="pfp-large" style="display:flex;align-items:center;justify-content:center;background:var(--surface-1);color:var(--overlay);font-size:2rem;"><i class="bi bi-person-fill"></i></div>';
 
     var html = '<div class="text-center">' + pfpHtml + '</div>'
@@ -273,6 +278,12 @@ function closeAdmin() { document.getElementById('admin-modal').classList.remove(
 document.getElementById('admin-modal').addEventListener('click', function(e) { if (e.target === this) closeAdmin(); });
 
 function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+function showPfpFull(src) {
+    var lb = document.getElementById('pfp-lightbox');
+    document.getElementById('pfp-lightbox-img').src = src;
+    lb.style.display = 'flex';
+}
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

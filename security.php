@@ -128,6 +128,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
         $current_hours = $hours;
         $msg = 'Session expiry updated to ' . $hours . ' hour(s).';
         $msg_type = 'success';
+
+    // --- Delete account ---
+    } elseif ($action === 'delete_account') {
+        $confirm_pw = $_POST['confirm_password'] ?? '';
+        $stmt = $conn->prepare('SELECT password_hash FROM admins WHERE id = ?');
+        $stmt->bind_param('i', $admin_id);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!password_verify($confirm_pw, $row['password_hash'])) {
+            $msg = 'Incorrect password. Account not deleted.';
+            $msg_type = 'danger';
+        } else {
+            $stmt = $conn->prepare('DELETE FROM remember_tokens WHERE admin_id = ?');
+            $stmt->bind_param('i', $admin_id);
+            $stmt->execute();
+            $stmt->close();
+            $stmt = $conn->prepare('DELETE FROM admins WHERE id = ?');
+            $stmt->bind_param('i', $admin_id);
+            $stmt->execute();
+            $stmt->close();
+            session_destroy();
+            setcookie('remember_token', '', time() - 3600, '/');
+            header('Location: login.php?deleted=1');
+            exit;
+        }
     }
 }
 
@@ -254,6 +281,27 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
+</div>
+
+<!-- Delete Account (Danger Zone) -->
+<div class="glass-card-sm" style="max-width:600px;margin:2rem auto 0;border:1px solid var(--red);">
+    <div class="section-header">
+        <i class="bi bi-exclamation-triangle-fill" style="color:var(--red);"></i>
+        <h2 style="color:var(--red);">Delete Account</h2>
+    </div>
+    <p class="text-sm text-muted mb-1">This action is permanent and cannot be undone. All your data will be erased.</p>
+    <details>
+        <summary style="font-size:0.82rem;cursor:pointer;color:var(--red);font-weight:600;">I understand, delete my account</summary>
+        <form method="POST" class="mt-1" onsubmit="return confirm('Are you absolutely sure? This cannot be undone.');">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="delete_account">
+            <div class="form-group">
+                <label class="form-label">Confirm your password</label>
+                <input type="password" class="form-control" name="confirm_password" required placeholder="Enter your password" style="max-width:250px;">
+            </div>
+            <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Delete My Account</button>
+        </form>
+    </details>
 </div>
 
 <script>
