@@ -91,6 +91,26 @@ if ($is_full && $_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csr
             $msg = 'Access level updated.';
             $msg_type = 'success';
         }
+    } elseif ($action === 'reset_password') {
+        $id = (int) ($_POST['user_id'] ?? 0);
+        $new_pw = $_POST['new_password'] ?? '';
+        $stmt = $conn->prepare('SELECT access_level FROM admins WHERE id = ?');
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $target = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if ($id && $target && $target['access_level'] === 'semi' && strlen($new_pw) >= 6) {
+            $hash = password_hash($new_pw, PASSWORD_BCRYPT);
+            $stmt = $conn->prepare('UPDATE admins SET password_hash = ? WHERE id = ?');
+            $stmt->bind_param('si', $hash, $id);
+            $stmt->execute();
+            $stmt->close();
+            $msg = 'Password reset successfully.';
+            $msg_type = 'success';
+        } else {
+            $msg = 'Cannot reset password (min 6 chars, semi-access only).';
+            $msg_type = 'danger';
+        }
     }
 }
 
@@ -181,7 +201,7 @@ require_once __DIR__ . '/includes/header.php';
 <script>
 var admins = <?= json_encode(array_map(function($a) {
     return [
-        'id' => $a['id'],
+        'id' => (int)$a['id'],
         'username' => $a['username'],
         'display_name' => $a['display_name'] ?: $a['username'],
         'pronouns' => $a['pronouns'] ?? '',
@@ -195,12 +215,20 @@ var admins = <?= json_encode(array_map(function($a) {
 }, $admin_list), JSON_HEX_TAG) ?>;
 
 var isFull = <?= $is_full ? 'true' : 'false' ?>;
-var myId = <?= $my_id ?>;
+var myId = <?= (int)$my_id ?>;
+var csrfField = '<?= csrf_field() ?>';
 
 function showAdmin(id) {
-    var a = admins.find(function(x){ return x.id === id; });
+    id = parseInt(id);
+    var a = null;
+    for (var i = 0; i < admins.length; i++) {
+        if (admins[i].id == id) { a = admins[i]; break; }
+    }
     if (!a) return;
-    var canEdit = isFull && (a.access_level !== 'full' || a.id === myId);
+
+    // full-access can edit semi admins (not other full admins, not self)
+    var canEdit = isFull && a.access_level === 'semi' && a.id !== myId;
+
     var pfpHtml = a.has_pfp
         ? '<img src="' + a.pfp + '" class="pfp-large">'
         : '<div class="pfp-large" style="display:flex;align-items:center;justify-content:center;background:var(--surface-1);color:var(--overlay);font-size:2rem;"><i class="bi bi-person-fill"></i></div>';
@@ -210,22 +238,30 @@ function showAdmin(id) {
         + '<p class="text-center text-muted text-sm">@' + esc(a.username)
         + (a.pronouns ? ' &middot; ' + esc(a.pronouns) : '') + '</p>';
 
-    if (a.about) html += '<p class="text-sm" style="margin:0.75rem 0;padding:0.5rem;background:var(--surface-1);border-radius:var(--radius-sm);">' + esc(a.about) + '</p>';
+    if (a.about) {
+        html += '<p class="text-sm" style="margin:0.75rem 0;padding:0.5rem;background:var(--surface-1);border-radius:var(--radius-sm);">' + esc(a.about) + '</p>';
+    }
 
     html += '<div style="margin:0.75rem 0;">';
     html += '<div class="invite-detail"><span class="label">Access</span><span class="value">' + esc(a.access_level) + '</span></div>';
-    html += '<div class="invite-detail"><span class="label">2FA</span><span class="value">' + (a.totp_enabled ? '<span class="status-badge status-online" style="font-size:0.6rem;"><div class="status-dot"></div>On</span>' : '<span class="status-badge status-offline" style="font-size:0.6rem;"><div class="status-dot"></div>Off</span>') + '</span></div>';
+    html += '<div class="invite-detail"><span class="label">2FA</span><span class="value">' + (a.totp_enabled ? '<span style="color:var(--green);">Enabled</span>' : '<span style="color:var(--red);">Disabled</span>') + '</span></div>';
     html += '<div class="invite-detail"><span class="label">Joined</span><span class="value text-sm">' + esc(a.created_at) + '</span></div>';
     html += '</div>';
 
-    if (canEdit && a.id !== myId) {
-        html += '<div class="modal-actions">';
-        html += '<form method="POST" style="display:inline;"><?= csrf_field() ?><input type="hidden" name="action" value="update_level"><input type="hidden" name="user_id" value="' + a.id + '"><input type="hidden" name="access_level" value="' + (a.access_level === 'full' ? 'semi' : 'full') + '"><button class="btn btn-warning btn-sm"><i class="bi bi-arrow-repeat"></i> Toggle Access</button></form>';
-        html += '<form method="POST" style="display:inline;" onsubmit="return confirm(\'Delete this admin?\');"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="user_id" value="' + a.id + '"><button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button></form>';
+    if (canEdit) {
+        html += '<div class="section-label">Admin Actions</div>';
+        // Toggle access level
+        html += '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">';
+        html += '<form method="POST" style="display:inline;">' + csrfField + '<input type="hidden" name="action" value="update_level"><input type="hidden" name="user_id" value="' + a.id + '"><input type="hidden" name="access_level" value="full"><button class="btn btn-warning btn-sm"><i class="bi bi-arrow-up-circle"></i> Promote to Full</button></form>';
+        html += '<form method="POST" style="display:inline;" onsubmit="return confirm(\'Delete ' + esc(a.username) + '?\');"><input type="hidden" name="action" value="delete"><input type="hidden" name="user_id" value="' + a.id + '">' + csrfField + '<button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Delete</button></form>';
         html += '</div>';
+        // Reset password
+        html += '<form method="POST" style="margin-top:0.5rem;">' + csrfField + '<input type="hidden" name="action" value="reset_password"><input type="hidden" name="user_id" value="' + a.id + '">';
+        html += '<div class="form-group"><label class="form-label">Reset Password</label><input type="password" class="form-control" name="new_password" placeholder="New password" minlength="6" required style="max-width:250px;"></div>';
+        html += '<button class="btn btn-primary btn-sm"><i class="bi bi-key"></i> Reset Password</button></form>';
     }
 
-    html += '<div class="text-center mt-1"><button class="btn btn-ghost btn-sm" onclick="closeAdmin()">Close</button></div>';
+    html += '<div class="text-center mt-2"><button class="btn btn-ghost btn-sm" onclick="closeAdmin()"><i class="bi bi-x-lg"></i> Close</button></div>';
 
     document.getElementById('admin-modal-content').innerHTML = html;
     document.getElementById('admin-modal').classList.add('show');
@@ -234,7 +270,8 @@ function showAdmin(id) {
 function closeAdmin() { document.getElementById('admin-modal').classList.remove('show'); }
 document.getElementById('admin-modal').addEventListener('click', function(e) { if (e.target === this) closeAdmin(); });
 
-function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
+

@@ -554,7 +554,7 @@ select.form-control { cursor:pointer; }
 ::selection { background:rgba(180,190,254,0.2); color:var(--lavender); }
 
 /* --- 27. SECURITY PAGE --- */
-.security-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1rem; }
+.security-grid { display:grid; grid-template-columns:1fr; gap:1rem; max-width:600px; margin:0 auto; }
 .section-header {
     display:flex; align-items:center; gap:0.5rem;
     margin-bottom:1rem; padding-bottom:0.75rem;
@@ -575,10 +575,12 @@ select.form-control { cursor:pointer; }
     background:var(--surface-1); border:1px solid var(--glass);
     border-radius:var(--radius-sm); padding:0.5rem 0.75rem;
     margin:0.75rem 0; justify-content:center;
+    overflow:hidden; word-break:break-all;
 }
 .secret-copy-box code {
-    font-size:0.85rem; letter-spacing:0.15em;
+    font-size:0.75rem; letter-spacing:0.1em;
     color:var(--lavender); font-weight:600; user-select:all;
+    overflow-wrap:break-word; min-width:0;
 }
 
 /* --- 28. NETWORK INFO BUBBLE (floating bottom) --- */
