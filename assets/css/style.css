@@ -582,20 +582,22 @@ select.form-control { cursor:pointer; }
 .security-danger-zone {
     text-align:center;
 }
+.security-grid .section-header,
+.security-danger-zone .section-header {
+    justify-content:center; flex-wrap:wrap;
+}
 .security-grid .form-group,
 .security-danger-zone .form-group {
     text-align:left; max-width:320px; margin-left:auto; margin-right:auto;
 }
-.security-grid .gap-row {
-    justify-content:center;
-}
+.security-grid .gap-row { justify-content:center; }
 .security-grid .btn,
-.security-danger-zone .btn {
-    margin-left:auto; margin-right:auto;
-}
-.security-grid .section-header {
-    justify-content:center; text-align:left;
-}
+.security-danger-zone .btn { display:inline-flex; }
+.security-grid .status-badge { margin-left:0 !important; }
+.security-grid details,
+.security-danger-zone details { text-align:center; }
+.security-grid details summary,
+.security-danger-zone details summary { display:inline-block; }
 .section-header {
     display:flex; align-items:center; gap:0.5rem;
     margin-bottom:1rem; padding-bottom:0.75rem;
@@ -603,9 +605,14 @@ select.form-control { cursor:pointer; }
 }
 .section-header i { font-size:1.1rem; color:var(--lavender); }
 .section-header h2 { font-size:0.95rem; font-weight:700; margin:0; }
+.section-label {
+    font-size:0.65rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:1.5px; color:var(--overlay); margin:0.75rem 0 0.4rem;
+    text-align:center; border-top:1px solid var(--glass); padding-top:0.75rem;
+}
 .totp-input {
     text-align:center; font-family:monospace; font-size:1.4rem;
-    letter-spacing:0.3em; max-width:220px;
+    letter-spacing:0.3em; max-width:220px; margin:0 auto;
 }
 .qr-img {
     border-radius:var(--radius-md); border:2px solid var(--glass);
@@ -615,14 +622,19 @@ select.form-control { cursor:pointer; }
     display:flex; align-items:center; gap:0.5rem;
     background:var(--surface-1); border:1px solid var(--glass);
     border-radius:var(--radius-sm); padding:0.5rem 0.75rem;
-    margin:0.75rem 0; justify-content:center;
-    overflow:hidden; word-break:break-all;
+    margin:0.75rem auto; justify-content:center;
+    overflow:hidden; word-break:break-all; max-width:380px;
 }
 .secret-copy-box code {
     font-size:0.75rem; letter-spacing:0.1em;
     color:var(--lavender); font-weight:600; user-select:all;
     overflow-wrap:break-word; min-width:0;
 }
+/* Admin detail modal centering */
+.modal-box { text-align:center; }
+.modal-box .invite-detail { text-align:left; }
+.modal-box .form-group { text-align:left; }
+.modal-box .section-label { text-align:center; }
 
 /* --- 28. NETWORK INFO BUBBLE (floating bottom) --- */
 .network-bar {

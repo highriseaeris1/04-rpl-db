@@ -257,15 +257,13 @@ function showAdmin(id) {
 
     if (canEdit) {
         html += '<div class="section-label">Admin Actions</div>';
-        // Toggle access level
-        html += '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">';
+        html += '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:0.75rem;">';
         html += '<form method="POST" style="display:inline;">' + csrfField + '<input type="hidden" name="action" value="update_level"><input type="hidden" name="user_id" value="' + a.id + '"><input type="hidden" name="access_level" value="full"><button class="btn btn-warning btn-sm"><i class="bi bi-arrow-up-circle"></i> Promote to Full</button></form>';
         html += '<form method="POST" style="display:inline;" onsubmit="return confirm(\'Delete ' + esc(a.username) + '?\');"><input type="hidden" name="action" value="delete"><input type="hidden" name="user_id" value="' + a.id + '">' + csrfField + '<button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Delete</button></form>';
         html += '</div>';
-        // Reset password
-        html += '<form method="POST" style="margin-top:0.5rem;">' + csrfField + '<input type="hidden" name="action" value="reset_password"><input type="hidden" name="user_id" value="' + a.id + '">';
-        html += '<div class="form-group"><label class="form-label">Reset Password</label><input type="password" class="form-control" name="new_password" placeholder="New password" minlength="6" required style="max-width:250px;"></div>';
-        html += '<button class="btn btn-primary btn-sm"><i class="bi bi-key"></i> Reset Password</button></form>';
+        html += '<form method="POST">' + csrfField + '<input type="hidden" name="action" value="reset_password"><input type="hidden" name="user_id" value="' + a.id + '">';
+        html += '<div class="form-group" style="max-width:250px;margin:0 auto;"><label class="form-label">Reset Password</label><input type="password" class="form-control" name="new_password" placeholder="New password" minlength="6" required></div>';
+        html += '<button class="btn btn-primary btn-sm" style="margin-top:0.5rem;"><i class="bi bi-key"></i> Reset Password</button></form>';
     }
 
     html += '<div class="text-center mt-2"><button class="btn btn-ghost btn-sm" onclick="closeAdmin()"><i class="bi bi-x-lg"></i> Close</button></div>';
