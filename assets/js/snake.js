@@ -61,8 +61,11 @@
         if (state!=='play') return;
         dir = nextDir;
         var head = {x:snake[0].x+dir.x, y:snake[0].y+dir.y};
-        // Walls
-        if (head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS) { state='dead'; clearInterval(loopId); draw(); document.getElementById('snake-msg').textContent='Game Over! Click to restart.'; return; }
+        // Walls wrap-around
+        if (head.x < 0) head.x = COLS - 1;
+        else if (head.x >= COLS) head.x = 0;
+        if (head.y < 0) head.y = ROWS - 1;
+        else if (head.y >= ROWS) head.y = 0;
         // Self
         if (snake.some(function(s){return s.x===head.x&&s.y===head.y;})) { state='dead'; clearInterval(loopId); draw(); document.getElementById('snake-msg').textContent='Game Over! Click to restart.'; return; }
         snake.unshift(head);
