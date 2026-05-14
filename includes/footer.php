@@ -139,6 +139,20 @@ document.addEventListener('DOMContentLoaded', function () {
         if (sb) sb.classList.add('open');
         if (ma) ma.classList.add('sidebar-open');
     }
+
+    // Mobile network bar auto-hide logic
+    var nb = document.getElementById('network-bubble');
+    if (nb) {
+        var nbTimer = null;
+        window.addEventListener('scroll', function() {
+            if (window.innerWidth > 768) return;
+            nb.classList.add('mobile-visible');
+            clearTimeout(nbTimer);
+            nbTimer = setTimeout(function() {
+                nb.classList.remove('mobile-visible');
+            }, 5000);
+        }, {passive:true});
+    }
 });
 </script>
 </body>

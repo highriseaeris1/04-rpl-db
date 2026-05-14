@@ -32,8 +32,8 @@
     var groundY  = H - 30;
     var speed    = 2.8;
     var lastTime = 0;
-    var TARGET_FPS = 60;
-    var DT_CAP = 1000 / TARGET_FPS;
+    var accumulator = 0;
+    var FIXED_DT = 1000 / 60;
 
     // Create a new pipe pair
     function spawnPipe() {
@@ -221,15 +221,20 @@
         if (e.code === 'Space') { e.preventDefault(); flap(); }
     });
 
-    // Game loop with delta-time cap (prevents too-fast on 120/144Hz monitors)
+    // Decoupled Game Loop (Fixed Timestep physics, Unlimited FPS rendering)
     function loop(ts) {
         if (!lastTime) lastTime = ts;
         var dt = ts - lastTime;
-        if (dt >= DT_CAP) {
-            lastTime = ts;
+        lastTime = ts;
+
+        if (dt > 250) dt = 250; // Prevent spiral of death if tab inactive
+
+        accumulator += dt;
+        while (accumulator >= FIXED_DT) {
             update();
-            draw();
+            accumulator -= FIXED_DT;
         }
+        draw();
         requestAnimationFrame(loop);
     }
 

@@ -666,11 +666,16 @@ select.form-control { cursor:pointer; }
     .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
     .table-wrap table { min-width:500px; }
 
-    /* Network bar: bottom center */
+    /* Network bar: bottom center, auto-hide */
     .network-bar {
         right:0.5rem; bottom:0.5rem; left:0.5rem;
         gap:0.5rem; flex-wrap:wrap; font-size:0.6rem;
         justify-content:center; z-index:1030;
+        opacity:0; pointer-events:none; transform:translateY(20px);
+        transition:opacity 0.3s ease, transform 0.3s ease;
+    }
+    .network-bar.mobile-visible {
+        opacity:1; pointer-events:auto; transform:translateY(0);
     }
 
     /* Modal: full width on mobile */
