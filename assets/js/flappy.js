@@ -20,17 +20,17 @@
 
     // Game state
     var bird = { x: 80, y: H / 2, w: 24, h: 18, vy: 0 };
-    var gravity  = 0.25;
-    var flapPow  = -5.5;
+    var gravity  = 0.3;
+    var flapPow  = -6;
     var pipes    = [];
     var pipeW    = 48;
-    var gap      = 145;
-    var pipeFreq = 120; // frames between pipes
+    var gap      = 142;
+    var pipeFreq = 110; // frames between pipes
     var frame    = 0;
     var score    = 0;
     var state    = 'idle'; // idle | play | dead
     var groundY  = H - 30;
-    var speed    = 1.8;
+    var speed    = 2.2;
     var lastTime = 0;
     var TARGET_FPS = 60;
     var DT_CAP = 1000 / TARGET_FPS;
@@ -176,10 +176,10 @@
             }
         }
 
-        // Increase difficulty (slower ramp)
-        if (score > 0 && score % 7 === 0) {
-            speed = 1.8 + (score / 7) * 0.2;
-            if (gap > 115) gap = 145 - score;
+        // Increase difficulty
+        if (score > 0 && score % 5 === 0) {
+            speed = 2.2 + (score / 5) * 0.25;
+            if (gap > 112) gap = 142 - score * 0.8;
         }
     }
 
@@ -202,8 +202,8 @@
             bird.vy = 0;
             pipes = [];
             score = 0;
-            speed = 1.8;
-            gap = 145;
+            speed = 2.2;
+            gap = 142;
             frame = 0;
             state = 'play';
             document.getElementById('score').textContent = '0';

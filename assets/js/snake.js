@@ -82,5 +82,43 @@
         var d = map[e.code];
         if (d && !(d.x===-dir.x && d.y===-dir.y)) { nextDir=d; e.preventDefault(); }
     });
+
+    // Mobile swipe controls
+    var touchStartX=0, touchStartY=0;
+    canvas.addEventListener('touchstart', function(e) {
+        var t=e.touches[0]; touchStartX=t.clientX; touchStartY=t.clientY;
+    }, {passive:true});
+    canvas.addEventListener('touchend', function(e) {
+        var t=e.changedTouches[0];
+        var dx=t.clientX-touchStartX, dy=t.clientY-touchStartY;
+        if (Math.abs(dx)<15 && Math.abs(dy)<15) return; // tap, not swipe
+        var d;
+        if (Math.abs(dx)>Math.abs(dy)) { d=dx>0?{x:1,y:0}:{x:-1,y:0}; }
+        else { d=dy>0?{x:0,y:1}:{x:0,y:-1}; }
+        if (!(d.x===-dir.x && d.y===-dir.y)) nextDir=d;
+    }, {passive:true});
+
+    // On-screen d-pad for mobile
+    var panel = document.getElementById('panel-snake');
+    if (panel && 'ontouchstart' in window) {
+        var dpad = document.createElement('div');
+        dpad.className = 'snake-dpad';
+        dpad.innerHTML = '<button data-dx="0" data-dy="-1"><i class="bi bi-caret-up-fill"></i></button>'
+            + '<div class="snake-dpad-row">'
+            + '<button data-dx="-1" data-dy="0"><i class="bi bi-caret-left-fill"></i></button>'
+            + '<button data-dx="1" data-dy="0"><i class="bi bi-caret-right-fill"></i></button>'
+            + '</div>'
+            + '<button data-dx="0" data-dy="1"><i class="bi bi-caret-down-fill"></i></button>';
+        panel.querySelector('.game-container').appendChild(dpad);
+        dpad.querySelectorAll('button').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                var d = {x:parseInt(btn.dataset.dx), y:parseInt(btn.dataset.dy)};
+                if (state==='idle'||state==='dead') { init(); state='play'; document.getElementById('snake-msg').textContent=''; loopId=setInterval(tick, SPEED); }
+                if (!(d.x===-dir.x && d.y===-dir.y)) nextDir=d;
+            });
+        });
+    }
+
     init();
 })();

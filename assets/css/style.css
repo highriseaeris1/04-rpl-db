@@ -557,6 +557,20 @@ select.form-control { cursor:pointer; }
     transition:background 0.15s ease, color 0.15s ease;
     user-select:none;
 }
+/* Snake d-pad (mobile) */
+.snake-dpad {
+    display:flex; flex-direction:column; align-items:center;
+    gap:0.25rem; margin-top:0.5rem;
+}
+.snake-dpad-row { display:flex; gap:2.5rem; }
+.snake-dpad button {
+    width:48px; height:48px; border-radius:var(--radius-sm);
+    background:var(--surface-1); border:1px solid var(--glass);
+    color:var(--lavender); font-size:1.2rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:var(--tr); -webkit-tap-highlight-color:transparent;
+}
+.snake-dpad button:active { background:var(--lavender); color:#11111b; }
 
 /* --- 21. FOOTER --- */
 .site-footer {
