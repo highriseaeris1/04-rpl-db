@@ -175,7 +175,7 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <?php if ($msg): ?>
-    <div class="alert alert-<?= $msg_type ?>"><?= e($msg) ?></div>
+    <div class="alert alert-<?= $msg_type ?> text-center" style="max-width:600px; margin:0 auto 2rem auto;"><?= e($msg) ?></div>
 <?php endif; ?>
 
 <div class="security-grid">
