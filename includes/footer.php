@@ -53,6 +53,26 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+// Live clock
+(function () {
+    var el = document.getElementById('live-clock');
+    if (!el) return;
+    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    var opts = { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false, timeZone:tz };
+    function tick() { el.textContent = new Date().toLocaleTimeString('en-US', opts); }
+    tick();
+    setInterval(tick, 1000);
+})();
+
+// Geo detection (timezone fallback)
+(function () {
+    var loc = document.getElementById('user-loc');
+    if (!loc) return;
+    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    var city = tz.split('/').pop().replace(/_/g, ' ');
+    if (city) loc.textContent = city;
+})();
+
 /**
  * Sidebar toggle - expands/collapses sidebar and adjusts main area.
  */

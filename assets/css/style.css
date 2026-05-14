@@ -35,16 +35,16 @@
     --tr:          all 0.3s ease;
 }
 
-/* --- 2. LIGHT THEME --- */
+/* --- 2. LIGHT THEME (Catppuccin Latte - improved contrast) --- */
 [data-theme="light"] {
-    --bg:          #eff1f5;
-    --surface-0:   rgba(230,233,239,0.85);
-    --surface-1:   rgba(188,192,204,0.25);
-    --surface-2:   rgba(220,224,232,0.9);
-    --glass:       rgba(100,107,142,0.15);
+    --bg:          #e6e9ef;
+    --surface-0:   rgba(255,255,255,0.82);
+    --surface-1:   rgba(204,208,218,0.35);
+    --surface-2:   rgba(239,241,245,0.95);
+    --glass:       rgba(76,79,105,0.12);
     --text:        #4c4f69;
-    --subtext:     #6c6f85;
-    --overlay:     #9ca0b0;
+    --subtext:     #5c5f77;
+    --overlay:     #7c7f93;
     --lavender:    #7287fd;
     --blue:        #1e66f5;
     --mauve:       #8839ef;
@@ -54,10 +54,17 @@
     --peach:       #fe640b;
     --grad-start:  #1e66f5;
     --grad-end:    #8839ef;
-    --orb-1:       rgba(30,102,245,0.06);
-    --orb-2:       rgba(136,57,239,0.06);
-    --sidebar-bg:  rgba(230,233,239,0.98);
+    --orb-1:       rgba(30,102,245,0.05);
+    --orb-2:       rgba(136,57,239,0.05);
+    --sidebar-bg:  rgba(239,241,245,0.98);
 }
+[data-theme="light"] .glass-card { box-shadow:0 8px 32px rgba(0,0,0,0.08); }
+[data-theme="light"] .glass-card-sm { box-shadow:0 2px 12px rgba(0,0,0,0.06); }
+[data-theme="light"] .dash-card:hover { background:rgba(255,255,255,0.6); }
+[data-theme="light"] .sidebar { border-right-color:rgba(76,79,105,0.1); }
+[data-theme="light"] .data-table th { background:rgba(220,224,232,0.9); }
+[data-theme="light"] .btn-theme { background:rgba(255,255,255,0.5); }
+[data-theme="light"] select.form-control option { background:#eff1f5; color:#4c4f69; }
 
 /* --- 3. XEA THEME (pink dark) --- */
 [data-theme="xea"] {
@@ -517,3 +524,50 @@ select.form-control { cursor:pointer; }
 
 /* --- 26. SELECTION --- */
 ::selection { background:rgba(180,190,254,0.2); color:var(--lavender); }
+
+/* --- 27. SECURITY PAGE --- */
+.security-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1rem; }
+.section-header {
+    display:flex; align-items:center; gap:0.5rem;
+    margin-bottom:1rem; padding-bottom:0.75rem;
+    border-bottom:1px solid var(--glass);
+}
+.section-header i { font-size:1.1rem; color:var(--lavender); }
+.section-header h2 { font-size:0.95rem; font-weight:700; margin:0; }
+.totp-input {
+    text-align:center; font-family:monospace; font-size:1.4rem;
+    letter-spacing:0.3em; max-width:220px;
+}
+.qr-img {
+    border-radius:var(--radius-md); border:2px solid var(--glass);
+    background:#fff; padding:8px; max-width:200px;
+}
+.secret-copy-box {
+    display:flex; align-items:center; gap:0.5rem;
+    background:var(--surface-1); border:1px solid var(--glass);
+    border-radius:var(--radius-sm); padding:0.5rem 0.75rem;
+    margin:0.75rem 0; justify-content:center;
+}
+.secret-copy-box code {
+    font-size:0.85rem; letter-spacing:0.15em;
+    color:var(--lavender); font-weight:600; user-select:all;
+}
+
+/* --- 28. NETWORK INFO BAR --- */
+.network-bar {
+    display:flex; align-items:center; gap:1.5rem;
+    padding:0.6rem 1.25rem; font-size:0.75rem;
+    color:var(--subtext); border-bottom:1px solid var(--glass);
+    background:var(--surface-1); flex-wrap:wrap;
+}
+.network-bar .info-item { display:flex; align-items:center; gap:0.35rem; }
+.network-bar .info-item i { font-size:0.8rem; color:var(--overlay); }
+.network-bar .info-val { color:var(--text); font-weight:500; font-variant-numeric:tabular-nums; }
+
+/* --- 29. MISC THEME FIXES --- */
+select.form-control option { background:var(--surface-2); color:var(--text); }
+details summary { color:var(--subtext); cursor:pointer; }
+details summary:hover { color:var(--lavender); }
+code { color:var(--lavender); }
+.sidebar-profile { text-decoration:none; color:var(--text); }
+.sidebar-profile:hover { color:var(--text); background:var(--surface-1); }
