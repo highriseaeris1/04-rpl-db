@@ -17,7 +17,7 @@ $pfp_src = !empty($profile['pfp_base64'])
     <div class="alert alert-<?= $msg_type ?>"><?= e($msg) ?></div>
 <?php endif; ?>
 
-<div class="glass-card-sm" style="max-width:500px;">
+<div class="glass-card-sm" style="max-width:500px;margin:0 auto;">
     <form method="POST" enctype="multipart/form-data">
         <?= csrf_field() ?>
 

@@ -177,10 +177,11 @@ a:hover { color:var(--blue); }
 }
 .sidebar-toggle:hover { color:var(--lavender); }
 .sidebar-profile {
-    padding:0.75rem 1rem; display:flex; align-items:center; gap:0.6rem;
+    padding:0.75rem 0; display:flex; align-items:center; gap:0.6rem;
     border-bottom:1px solid var(--glass); cursor:pointer;
-    transition:var(--tr); position:relative;
+    transition:var(--tr); position:relative; justify-content:center;
 }
+.sidebar.open .sidebar-profile { padding:0.75rem 1rem; justify-content:flex-start; }
 .sidebar-profile:hover { background:var(--surface-1); }
 .sidebar-pfp {
     width:32px; height:32px; border-radius:50%;
@@ -200,21 +201,6 @@ a:hover { color:var(--blue); }
     font-size:0.55rem; color:var(--overlay);
     text-transform:uppercase; letter-spacing:1px;
 }
-/* Profile dropdown */
-.profile-dropdown {
-    position:absolute; left:100%; top:0;
-    background:var(--surface-2); border:1px solid var(--glass);
-    border-radius:var(--radius-sm); min-width:180px;
-    box-shadow:0 8px 32px rgba(0,0,0,0.4);
-    display:none; z-index:1050;
-}
-.profile-dropdown.show { display:block; }
-.profile-dropdown a {
-    display:block; padding:0.6rem 1rem; font-size:0.82rem;
-    color:var(--text); transition:var(--tr);
-}
-.profile-dropdown a:hover { background:var(--surface-1); color:var(--lavender); }
-.profile-dropdown a.danger { color:var(--red); }
 /* Sidebar nav */
 .sidebar-nav { flex:1; padding:0.5rem 0; overflow-y:auto; }
 .sidebar-section {
@@ -236,7 +222,12 @@ a:hover { color:var(--blue); }
 .sidebar:not(.open) .sidebar-section { opacity:0; height:0; padding:0; overflow:hidden; }
 .sidebar:not(.open) .sidebar-name,
 .sidebar:not(.open) .sidebar-role { display:none; }
-.sidebar:not(.open) .profile-dropdown { left:var(--sidebar-cw); }
+/* Sidebar bottom bar */
+.sidebar-bottom {
+    padding:0.5rem; display:flex; flex-direction:column;
+    align-items:center; gap:0.4rem; border-top:1px solid var(--glass);
+}
+.sidebar.open .sidebar-bottom { flex-direction:row; justify-content:space-around; }
 
 /* --- 8. HERO / HEADERS --- */
 .hero { text-align:center; margin-bottom:2rem; }
@@ -453,11 +444,22 @@ select.form-control { cursor:pointer; }
 /* --- 19. THEME TOGGLE --- */
 .btn-theme {
     background:rgba(0,0,0,0.25); border:1px solid var(--glass);
-    color:var(--subtext); border-radius:50%; width:34px; height:34px;
+    color:var(--subtext); border-radius:50%; width:30px; height:30px;
     display:inline-flex; align-items:center; justify-content:center;
-    cursor:pointer; font-size:0.95rem; transition:var(--tr);
+    cursor:pointer; font-size:0.85rem; transition:var(--tr);
 }
 .btn-theme:hover { color:var(--lavender); border-color:rgba(180,190,254,0.3); transform:rotate(15deg); }
+/* Theme toast */
+.theme-toast {
+    position:fixed; bottom:5rem; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--surface-2); border:1px solid var(--glass);
+    backdrop-filter:blur(16px); border-radius:var(--radius-lg);
+    padding:0.5rem 1.2rem; font-size:0.75rem; font-weight:600;
+    color:var(--lavender); z-index:9999; opacity:0;
+    transition:opacity 0.3s ease, transform 0.3s ease; pointer-events:none;
+    box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+.theme-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
 /* --- 20. FLAPPY BIRD --- */
 .game-container {
@@ -558,15 +560,19 @@ select.form-control { cursor:pointer; }
     color:var(--lavender); font-weight:600; user-select:all;
 }
 
-/* --- 28. NETWORK INFO BAR --- */
+/* --- 28. NETWORK INFO BUBBLE (floating bottom) --- */
 .network-bar {
-    display:flex; align-items:center; gap:1.5rem;
-    padding:0.6rem 1.25rem; font-size:0.75rem;
-    color:var(--subtext); border-bottom:1px solid var(--glass);
-    background:var(--surface-1); flex-wrap:wrap;
+    position:fixed; bottom:1rem; right:1rem;
+    display:flex; align-items:center; gap:1rem;
+    padding:0.5rem 1rem; font-size:0.65rem;
+    color:var(--subtext); background:var(--surface-0);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid var(--glass); border-radius:var(--radius-lg);
+    z-index:1050; box-shadow:0 8px 32px rgba(0,0,0,0.3);
+    flex-wrap:nowrap; white-space:nowrap;
 }
-.network-bar .info-item { display:flex; align-items:center; gap:0.35rem; }
-.network-bar .info-item i { font-size:0.8rem; color:var(--overlay); }
+.network-bar .info-item { display:flex; align-items:center; gap:0.25rem; }
+.network-bar .info-item i { font-size:0.7rem; color:var(--overlay); }
 .network-bar .info-val { color:var(--text); font-weight:500; font-variant-numeric:tabular-nums; }
 
 /* --- 29. MISC THEME FIXES --- */

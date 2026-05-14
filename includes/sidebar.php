@@ -71,7 +71,7 @@ $is_security = in_array($current_page, $security_pages, true);
     </nav>
 
     <!-- Bottom: theme + logout -->
-    <div style="padding:0.75rem;display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--glass);">
+    <div class="sidebar-bottom">
         <button class="btn-theme" onclick="cycleTheme()" title="Cycle theme" aria-label="Cycle theme">
             <i id="theme-icon" class="bi bi-moon-fill"></i>
         </button>

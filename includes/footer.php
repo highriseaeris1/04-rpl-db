@@ -1,14 +1,14 @@
 <?php
 /**
- * footer.php - Shared footer component
- *
- * Closes layout containers opened by header.php,
- * renders copyright footer, and includes theme toggle JS.
- *
+ * footer.php - Shared footer, floating info bubble, theme/sidebar JS
  * @package DBDashboard
  */
 
 $show_sidebar = $show_sidebar ?? false;
+
+// Get IP for floating bubble
+$_ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '-';
+if (strpos($_ip, ',') !== false) $_ip = trim(explode(',', $_ip)[0]);
 ?>
 
 <?php if ($show_sidebar): ?>
@@ -22,23 +22,40 @@ $show_sidebar = $show_sidebar ?? false;
     </div><!-- /.page-centered -->
 <?php endif; ?>
 
+<!-- Floating network info bubble -->
+<?php if ($show_sidebar): ?>
+<div class="network-bar" id="network-bubble">
+    <div class="info-item"><i class="bi bi-clock"></i> <span class="info-val" id="live-clock">--:--:--</span></div>
+    <div class="info-item"><i class="bi bi-globe2"></i> <span class="info-val" id="user-ip"><?= e($_ip) ?></span></div>
+    <div class="info-item"><i class="bi bi-geo-alt"></i> <span class="info-val" id="user-loc">detecting...</span></div>
+</div>
+<?php endif; ?>
+
+<!-- Theme toast notification -->
+<div class="theme-toast" id="theme-toast"></div>
+
 <script>
-/**
- * Theme toggle - cycles dark > light > xea > dark.
- * Updates data-theme attribute and persists to localStorage.
- */
+// Theme toggle with toast notification
 function cycleTheme() {
     var h = document.documentElement;
     var c = h.getAttribute('data-theme') || 'dark';
     var next = c === 'dark' ? 'light' : c === 'light' ? 'xea' : 'dark';
     h.setAttribute('data-theme', next);
     localStorage.setItem('theme', next);
-    // Update icon
     var icon = document.getElementById('theme-icon');
     if (icon) {
         icon.className = next === 'dark' ? 'bi bi-moon-fill'
                        : next === 'light' ? 'bi bi-sun-fill'
                        : 'bi bi-stars';
+    }
+    // Show toast
+    var labels = { dark:'Dark Mode', light:'Light Mode', xea:'Xea Theme' };
+    var toast = document.getElementById('theme-toast');
+    if (toast) {
+        toast.textContent = labels[next] || next;
+        toast.classList.add('show');
+        clearTimeout(toast._tid);
+        toast._tid = setTimeout(function(){ toast.classList.remove('show'); }, 1500);
     }
 }
 
@@ -73,9 +90,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (city) loc.textContent = city;
 })();
 
-/**
- * Sidebar toggle - expands/collapses sidebar and adjusts main area.
- */
+// Sidebar toggle
 function toggleSidebar() {
     var sb = document.getElementById('sidebar');
     var ma = document.getElementById('main-area');
@@ -84,30 +99,13 @@ function toggleSidebar() {
     localStorage.setItem('sidebar', sb && sb.classList.contains('open') ? 'open' : 'closed');
 }
 
-// Restore sidebar state on load
+// Restore sidebar state
 document.addEventListener('DOMContentLoaded', function () {
     if (localStorage.getItem('sidebar') === 'open') {
         var sb = document.getElementById('sidebar');
         var ma = document.getElementById('main-area');
         if (sb) sb.classList.add('open');
         if (ma) ma.classList.add('sidebar-open');
-    }
-});
-
-/**
- * Profile dropdown toggle.
- */
-function toggleProfileMenu() {
-    var dd = document.getElementById('profile-dropdown');
-    if (dd) dd.classList.toggle('show');
-}
-
-// Close dropdown on outside click
-document.addEventListener('click', function (e) {
-    var dd = document.getElementById('profile-dropdown');
-    var sp = document.getElementById('sidebar-profile');
-    if (dd && sp && !sp.contains(e.target)) {
-        dd.classList.remove('show');
     }
 });
 </script>

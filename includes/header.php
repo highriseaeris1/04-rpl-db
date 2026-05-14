@@ -79,13 +79,6 @@ $show_sidebar = $show_sidebar ?? false;
     <?php require_once __DIR__ . '/sidebar.php'; ?>
     <div class="page-wrapper">
         <div class="main-area" id="main-area">
-            <!-- Network info bar -->
-            <div class="network-bar">
-                <div class="info-item"><i class="bi bi-clock"></i> <span class="info-val" id="live-clock">--:--:--</span></div>
-                <div class="info-item"><i class="bi bi-globe2"></i> <span class="info-val" id="user-ip"><?= e($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '-') ?></span></div>
-                <div class="info-item"><i class="bi bi-geo-alt"></i> <span class="info-val" id="user-loc">detecting...</span></div>
-                <div class="info-item" style="margin-left:auto;"><i class="bi bi-person-fill"></i> <span class="info-val"><?= e($_SESSION['username'] ?? '-') ?></span></div>
-            </div>
             <div class="main-content">
 <?php else: ?>
     <div class="page-centered">
