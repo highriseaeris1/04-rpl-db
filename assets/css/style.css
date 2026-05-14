@@ -371,8 +371,12 @@ select.form-control { cursor:pointer; }
 .data-table tbody tr:hover td { background:var(--surface-1); }
 .data-table .cell-edit {
     background:var(--surface-1); border:1px solid var(--lavender);
-    color:var(--text); padding:0.3rem 0.5rem; border-radius:4px;
-    font-family:inherit; font-size:0.83rem; width:100%;
+    color:var(--text); padding:0.4rem 0.6rem; border-radius:var(--radius-sm);
+    font-family:inherit; font-size:0.9rem; width:100%; min-width:140px;
+    transition:var(--tr);
+}
+.data-table .cell-edit:focus {
+    outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(166,227,161,0.2);
 }
 .row-modified { outline:2px solid var(--yellow); outline-offset:-2px; }
 .row-modified td:first-child::before {
@@ -677,9 +681,14 @@ select.form-control { cursor:pointer; }
     .security-grid { max-width:100%; }
     .security-danger-zone { max-width:100% !important; }
 
-    /* Forms */
+    /* Forms & Layout */
     .form-grid { grid-template-columns:1fr !important; }
     .gap-row { flex-wrap:wrap; }
+    .flex-between { flex-wrap:wrap; gap:1rem; }
+    
+    /* DB Editor Table Enhancements */
+    .table-wrap table { min-width:600px; }
+    .data-table td { padding:0.5rem; }
 }
 
 @media (max-width:480px) {
