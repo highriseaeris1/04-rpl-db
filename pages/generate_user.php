@@ -12,9 +12,9 @@
 $page_title   = 'Generate User - DB Dashboard';
 $show_sidebar = false;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/config/database.php';
-require_once __DIR__ . '/config/database_master.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/database_master.php';
 
 // Handle form submission
 $step    = 'input'; // input | create | result
@@ -133,6 +133,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
     }
 }
 
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/templates/generate_user_form.php';
-require_once __DIR__ . '/includes/footer.php';
+require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../templates/generate_user_form.php';
+require_once __DIR__ . '/../includes/footer.php';

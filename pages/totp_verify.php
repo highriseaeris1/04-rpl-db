@@ -12,9 +12,9 @@
 $page_title   = '2FA Verification - DB Dashboard';
 $show_sidebar = false;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/totp.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/totp.php';
+require_once __DIR__ . '/../config/database.php';
 
 init_session();
 
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
     }
 }
 
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="glass-card" style="max-width:400px;width:90%;text-align:center;">
@@ -105,4 +105,4 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

@@ -16,9 +16,9 @@
 $page_title   = 'Database Editor - DB Dashboard';
 $show_sidebar = true;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/guard.php';
-require_once __DIR__ . '/config/database_master.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/guard.php';
+require_once __DIR__ . '/../config/database_master.php';
 
 require_admin();
 
@@ -66,6 +66,6 @@ if ($selected_table) {
 
 $master->close();
 
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/templates/db_editor_view.php';
-require_once __DIR__ . '/includes/footer.php';
+require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../templates/db_editor_view.php';
+require_once __DIR__ . '/../includes/footer.php';

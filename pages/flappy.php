@@ -7,11 +7,11 @@
 $page_title   = 'Flappy Bird - DB Dashboard';
 $show_sidebar = true;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/guard.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/guard.php';
 require_admin();
 
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="hero">
@@ -27,7 +27,7 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <script>
-<?php readfile(__DIR__ . '/assets/js/flappy.js'); ?>
+<?php readfile(__DIR__ . '/../assets/js/flappy.js'); ?>
 </script>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

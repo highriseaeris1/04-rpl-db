@@ -7,9 +7,9 @@
 $page_title   = 'Invite Codes - DB Dashboard';
 $show_sidebar = true;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/guard.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/guard.php';
+require_once __DIR__ . '/../config/database.php';
 
 require_admin();
 
@@ -39,6 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
 // Fetch all invite codes
 $codes = $conn->query('SELECT ic.*, a.username as creator FROM invite_codes ic LEFT JOIN admins a ON ic.created_by = a.id ORDER BY ic.created_at DESC');
 
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/templates/invite_manage.php';
-require_once __DIR__ . '/includes/footer.php';
+require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../templates/invite_manage.php';
+require_once __DIR__ . '/../includes/footer.php';

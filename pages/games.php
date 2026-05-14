@@ -17,11 +17,11 @@
 $page_title   = 'Minigames - DB Dashboard';
 $show_sidebar = true;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/guard.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/guard.php';
 require_admin();
 
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="hero">
@@ -138,25 +138,25 @@ document.querySelectorAll('.game-tab').forEach(function(tab) {
 });
 
 // --- Flappy Bird ---
-<?php readfile(__DIR__ . '/assets/js/flappy.js'); ?>
+<?php readfile(__DIR__ . '/../assets/js/flappy.js'); ?>
 
 // --- Snake ---
-<?php readfile(__DIR__ . '/assets/js/snake.js'); ?>
+<?php readfile(__DIR__ . '/../assets/js/snake.js'); ?>
 
 // --- Memory Cards ---
-<?php readfile(__DIR__ . '/assets/js/memory.js'); ?>
+<?php readfile(__DIR__ . '/../assets/js/memory.js'); ?>
 
 // --- Reaction Timer ---
-<?php readfile(__DIR__ . '/assets/js/reaction.js'); ?>
+<?php readfile(__DIR__ . '/../assets/js/reaction.js'); ?>
 
 // --- Spinwheel ---
-<?php readfile(__DIR__ . '/assets/js/spinwheel.js'); ?>
+<?php readfile(__DIR__ . '/../assets/js/spinwheel.js'); ?>
 
 // --- RNG ---
-<?php readfile(__DIR__ . '/assets/js/rng.js'); ?>
+<?php readfile(__DIR__ . '/../assets/js/rng.js'); ?>
 
 // --- Coin Flip ---
-<?php readfile(__DIR__ . '/assets/js/coinflip.js'); ?>
+<?php readfile(__DIR__ . '/../assets/js/coinflip.js'); ?>
 </script>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

@@ -11,9 +11,9 @@
 $page_title   = 'Settings - DB Dashboard';
 $show_sidebar = true;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/guard.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/guard.php';
+require_once __DIR__ . '/../config/database.php';
 
 require_admin();
 
@@ -48,7 +48,7 @@ $stmt->close();
 $current_hours = $settings['session_expiry_hours'] ?? 24;
 $totp_on = (bool) $settings['totp_enabled'];
 
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="hero">
@@ -125,4 +125,4 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

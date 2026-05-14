@@ -7,8 +7,8 @@
 $page_title   = 'Repository - DB Dashboard';
 $show_sidebar = true;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/guard.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/guard.php';
 require_admin();
 
 $repos = [
@@ -19,7 +19,7 @@ $repos = [
     ['branch'=>'legacy',   'icon'=>'bi-archive', 'desc'=>'Legacy codebase (archived)', 'color'=>'var(--overlay)'],
 ];
 
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="hero">
@@ -44,4 +44,4 @@ require_once __DIR__ . '/includes/header.php';
     <?php endforeach; ?>
 </div>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

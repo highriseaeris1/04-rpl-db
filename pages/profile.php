@@ -7,9 +7,9 @@
 $page_title   = 'Profile - DB Dashboard';
 $show_sidebar = true;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/guard.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/guard.php';
+require_once __DIR__ . '/../config/database.php';
 
 require_admin();
 
@@ -64,6 +64,6 @@ $stmt->execute();
 $profile = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/templates/profile_edit.php';
-require_once __DIR__ . '/includes/footer.php';
+require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../templates/profile_edit.php';
+require_once __DIR__ . '/../includes/footer.php';

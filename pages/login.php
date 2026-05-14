@@ -11,7 +11,7 @@
 $page_title   = 'Login - DB Dashboard';
 $show_sidebar = false;
 
-require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../includes/auth.php';
 
 // If already logged in, redirect to dashboard
 init_session();
@@ -23,6 +23,6 @@ if (isset($_SESSION['admin_id'])) {
 // Handle login errors from proses_login.php
 $error = $_GET['error'] ?? '';
 
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/templates/login_form.php';
-require_once __DIR__ . '/includes/footer.php';
+require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../templates/login_form.php';
+require_once __DIR__ . '/../includes/footer.php';

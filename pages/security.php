@@ -11,10 +11,10 @@
 $page_title   = 'Security - DB Dashboard';
 $show_sidebar = true;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/guard.php';
-require_once __DIR__ . '/includes/totp.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/guard.php';
+require_once __DIR__ . '/../includes/totp.php';
+require_once __DIR__ . '/../config/database.php';
 
 require_admin();
 
@@ -165,7 +165,7 @@ if ($pending_secret) {
     $qr_url = totp_get_qr_url($uri);
 }
 
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="hero">
@@ -322,4 +322,4 @@ function copyToClip(id) {
 }
 </script>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

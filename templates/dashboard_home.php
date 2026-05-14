@@ -21,8 +21,11 @@
     </div>
 <?php endif; ?>
 
-<div class="section-label">
-    <i class="bi bi-database"></i> Available Databases
+<div class="section-label flex-between" style="margin-bottom:1rem; align-items:center;">
+    <div><i class="bi bi-database"></i> Available Databases</div>
+    <button id="zen-toggle-btn" class="btn btn-ghost btn-sm" style="display:none;" onclick="toggleZenState()">
+        <i class="bi bi-keyboard"></i> <span id="zen-toggle-text">Show Typing Test</span>
+    </button>
 </div>
 
 <div class="dash-grid">
@@ -73,5 +76,7 @@
 </div>
 
 <script>
+    // Inject the typing dictionary into the global scope
+    var ZEN_DICT = <?php echo json_encode(file(__DIR__ . '/../assets/data/typing_words.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)); ?>;
 <?php readfile(__DIR__ . '/../assets/js/zentype.js'); ?>
 </script>

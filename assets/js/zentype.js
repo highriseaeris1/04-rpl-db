@@ -10,92 +10,89 @@
 
     if (!area || !textDiv) return;
 
-    var quotes = [
-        "SELECT * FROM users WHERE status = 'active';",
-        "UPDATE settings SET dark_mode = true;",
-        "There is no place like 127.0.0.1",
-        "sudo rm -rf node_modules",
-        "It's not a bug, it's an undocumented feature.",
-        "git commit -m 'fixed everything'",
-        "DROP TABLE students; -- Bobby Tables",
-        "console.log('Hello, World!');",
-        "The quick brown fox jumps over the lazy dog."
-    ];
+    // Use ZEN_DICT if available, fallback to basic words
+    var dict = (typeof ZEN_DICT !== 'undefined' && ZEN_DICT.length > 0) ? ZEN_DICT : ["hello", "world", "code", "database", "query", "system"];
 
     var currentText = "";
     var chars = [];
     var currentIndex = 0;
     var startTime = 0;
     var errors = 0;
-    var isActive = false;
-    var afkTimer = null;
+    var isVisible = false;
 
-    function initGame() {
-        currentText = quotes[Math.floor(Math.random() * quotes.length)];
-        textDiv.innerHTML = '';
-        chars = [];
-        currentIndex = 0;
-        startTime = 0;
-        errors = 0;
-        statsDiv.classList.add('hidden');
+    // Toggle button references
+    var toggleBtn = document.getElementById('zen-toggle-btn');
+    var toggleText = document.getElementById('zen-toggle-text');
+
+    if (toggleBtn) toggleBtn.style.display = 'inline-block';
+
+    function generateWords(count) {
+        var res = [];
+        for (var i = 0; i < count; i++) {
+            res.push(dict[Math.floor(Math.random() * dict.length)]);
+        }
+        return res.join(" ");
+    }
+
+    function initGame(append) {
+        if (!append) {
+            currentText = generateWords(15);
+            textDiv.innerHTML = '';
+            chars = [];
+            currentIndex = 0;
+            startTime = 0;
+            errors = 0;
+            statsDiv.classList.add('hidden');
+        } else {
+            currentText += " " + generateWords(10);
+            var spaceSpan = document.createElement('span');
+            spaceSpan.className = 'zen-char';
+            spaceSpan.innerHTML = '&nbsp;'; // render trailing space before new words
+            textDiv.appendChild(spaceSpan);
+            chars.push(spaceSpan);
+        }
         
-        for (var i = 0; i < currentText.length; i++) {
+        // Build the spans (if appending, only build the new ones)
+        var startIdx = append ? chars.length : 0;
+        for (var i = startIdx; i < currentText.length; i++) {
             var span = document.createElement('span');
             span.className = 'zen-char';
-            span.textContent = currentText[i];
+            // handle spaces correctly in HTML
+            span.textContent = currentText[i] === ' ' ? ' ' : currentText[i];
             textDiv.appendChild(span);
             chars.push(span);
         }
-        if (chars.length > 0) chars[0].classList.add('active');
+        if (!append && chars.length > 0) chars[0].classList.add('active');
     }
 
-    function showZen() {
-        if (isActive) return;
-        isActive = true;
-        initGame();
-        area.classList.add('zen-visible');
-    }
+    window.toggleZenState = function() {
+        isVisible = !isVisible;
+        localStorage.setItem('zen_typing_enabled', isVisible ? '1' : '0');
+        applyZenState();
+    };
 
-    function hideZen() {
-        if (!isActive) return;
-        isActive = false;
-        area.classList.remove('zen-visible');
-    }
-
-    function resetAFK() {
-        clearTimeout(afkTimer);
-        hideZen();
-        afkTimer = setTimeout(showZen, 8000); // 8 seconds AFK
-    }
-
-    // Detect mouse move outside the typing area (with jitter protection)
-    var lastX = -1, lastY = -1;
-    document.addEventListener('mousemove', function(e) {
-        if (area.contains(e.target)) return;
-        
-        // Prevent high-DPI mouse micro-jitters from resetting the timer
-        if (lastX !== -1) {
-            var dx = Math.abs(e.clientX - lastX);
-            var dy = Math.abs(e.clientY - lastY);
-            if (dx < 3 && dy < 3) return; // Ignore movements smaller than 3 pixels
+    function applyZenState() {
+        if (isVisible) {
+            if (chars.length === 0) initGame(false);
+            area.classList.add('zen-visible');
+            if(toggleText) toggleText.textContent = "Hide Typing Test";
+            // focus the area so it can immediately receive keystrokes without clicking
+            textDiv.focus();
+        } else {
+            area.classList.remove('zen-visible');
+            if(toggleText) toggleText.textContent = "Show Typing Test";
         }
-        lastX = e.clientX;
-        lastY = e.clientY;
-        
-        resetAFK();
-    });
-    
-    document.addEventListener('click', function(e) {
-        if (area.contains(e.target)) return;
-        resetAFK();
-    });
+    }
 
-    // Start timer initially
-    resetAFK();
+    // Initialize state from localStorage
+    if (localStorage.getItem('zen_typing_enabled') === '1') {
+        isVisible = true;
+    }
+    applyZenState();
 
     // Typing logic
     document.addEventListener('keydown', function(e) {
-        if (!isActive) return;
+        if (!isVisible) return;
         
         // Ignore modifiers like Shift, Control, Alt
         if (e.key.length > 1 && e.key !== 'Backspace') return;
@@ -131,12 +128,16 @@
 
         currentIndex++;
 
+        // Endless mode: if we are near the end (last 10 chars), append more words!
+        if (currentIndex >= chars.length - 10) {
+            initGame(true); // append true
+        }
+
         if (currentIndex < chars.length) {
             chars[currentIndex].classList.add('active');
-        } else {
-            // Finished typing the quote
-            statsDiv.classList.remove('hidden');
-            setTimeout(initGame, 2000); // Load next quote after 2s
+            
+            // Keep active character visible by scrolling the text container if needed
+            // (assuming textDiv has max-height, though we didn't specify one, it wraps)
         }
 
         // Update stats
