@@ -92,7 +92,7 @@
 
 /* --- 4. RESET & BASE --- */
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-html { scroll-behavior:smooth; font-size:125%; }
+html { scroll-behavior:smooth; }
 body {
     font-family:'Outfit',sans-serif;
     background:var(--bg);
@@ -179,9 +179,12 @@ a:hover { color:var(--blue); }
 .sidebar-profile {
     padding:0.75rem 0; display:flex; align-items:center; gap:0.6rem;
     border-bottom:1px solid var(--glass); cursor:pointer;
-    transition:var(--tr); position:relative; justify-content:center;
+    transition:var(--tr); position:relative;
+    justify-content:center; flex-direction:column;
 }
-.sidebar.open .sidebar-profile { padding:0.75rem 1rem; justify-content:flex-start; }
+.sidebar.open .sidebar-profile {
+    padding:0.75rem 1rem; justify-content:flex-start; flex-direction:row;
+}
 .sidebar-profile:hover { background:var(--surface-1); }
 .sidebar-pfp {
     width:32px; height:32px; border-radius:50%;
@@ -224,10 +227,10 @@ a:hover { color:var(--blue); }
 .sidebar:not(.open) .sidebar-role { display:none; }
 /* Sidebar bottom bar */
 .sidebar-bottom {
-    padding:0.5rem; display:flex; flex-direction:column;
-    align-items:center; gap:0.4rem; border-top:1px solid var(--glass);
+    padding:0.75rem 0.5rem; display:flex; flex-direction:column;
+    align-items:center; gap:0.75rem; border-top:1px solid var(--glass);
 }
-.sidebar.open .sidebar-bottom { flex-direction:row; justify-content:space-around; }
+.sidebar.open .sidebar-bottom { flex-direction:row; justify-content:center; gap:1.5rem; }
 
 /* --- 8. HERO / HEADERS --- */
 .hero { text-align:center; margin-bottom:2rem; }
