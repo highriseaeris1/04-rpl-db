@@ -421,7 +421,7 @@ select.form-control { cursor:pointer; }
 /* --- 17. PROFILE --- */
 .pfp-large {
     width:80px; height:80px; border-radius:50%; object-fit:cover;
-    border:3px solid var(--glass); margin-bottom:1rem;
+    border:3px solid var(--glass); margin:0 auto 1rem;
 }
 .pfp-upload-wrap {
     position:relative; display:inline-block; cursor:pointer;
@@ -554,14 +554,79 @@ select.form-control { cursor:pointer; }
 .alert { animation:fadeInUp 0.3s cubic-bezier(0.16,1,0.3,1) both; }
 
 /* --- 24. RESPONSIVE --- */
+/* Mobile hamburger (created by JS, styled here) */
+.mobile-menu-btn {
+    display:none; position:fixed; top:0.75rem; left:0.75rem;
+    z-index:1045; background:var(--surface-0); backdrop-filter:blur(16px);
+    border:1px solid var(--glass); border-radius:var(--radius-sm);
+    color:var(--subtext); font-size:1.2rem; padding:0.5rem 0.6rem;
+    cursor:pointer; line-height:1;
+}
+.mobile-menu-btn:hover { color:var(--lavender); }
+
 @media (max-width:768px) {
+    /* Show mobile hamburger */
+    .mobile-menu-btn { display:block; }
+
+    /* Sidebar: fully hidden on mobile, overlay when open */
     .sidebar { width:0; }
-    .sidebar.open { width:var(--sidebar-w); }
+    .sidebar.open {
+        width:var(--sidebar-w);
+        box-shadow:4px 0 24px rgba(0,0,0,0.5);
+    }
     .main-area { margin-left:0 !important; }
-    .main-content { padding:1rem; }
-    .glass-card { padding:1.5rem; }
+    .main-content { padding:3rem 0.75rem 5rem; }
+
+    /* Cards & Glass */
+    .glass-card { padding:1.25rem; }
+    .glass-card-sm { padding:1rem; }
+
+    /* Grid: single column */
     .dash-grid { grid-template-columns:1fr; }
-    .hero h1,.hero-title { font-size:1.4rem; }
+
+    /* Hero */
+    .hero h1,.hero-title { font-size:1.3rem; }
+    .hero-icon { font-size:2rem; }
+    .subtitle { font-size:0.75rem; }
+
+    /* Tables scroll horizontally */
+    .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .table-wrap table { min-width:500px; }
+
+    /* Network bar: bottom center */
+    .network-bar {
+        right:0.5rem; bottom:0.5rem; left:0.5rem;
+        gap:0.5rem; flex-wrap:wrap; font-size:0.6rem;
+        justify-content:center;
+    }
+
+    /* Modal: full width on mobile */
+    .modal-backdrop { padding:0.5rem; }
+    .modal-box { max-width:100%; padding:1.25rem; border-radius:var(--radius-md); }
+
+    /* Security grid */
+    .security-grid { max-width:100%; }
+    .security-danger-zone { max-width:100% !important; }
+
+    /* Forms */
+    .form-grid { grid-template-columns:1fr !important; }
+    .gap-row { flex-wrap:wrap; }
+}
+
+@media (max-width:480px) {
+    .main-content { padding:0.75rem 0.5rem 5rem; }
+    .glass-card { padding:1rem; }
+    .glass-card-sm { padding:0.75rem; }
+    .hero h1,.hero-title { font-size:1.1rem; }
+    .hero-icon { font-size:1.6rem; }
+    .dash-card { padding:1rem; }
+    .modal-box { padding:1rem; }
+    .btn { font-size:0.72rem; padding:0.4rem 0.8rem; }
+    .section-header h2 { font-size:0.82rem; }
+    .network-bar { font-size:0.55rem; padding:0.35rem 0.5rem; }
+    /* Crop modal */
+    #crop-container { width:240px; height:240px; }
+    #crop-canvas { width:240px; height:240px; }
 }
 
 /* --- 25. SCROLLBAR --- */

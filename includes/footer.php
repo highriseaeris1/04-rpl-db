@@ -97,11 +97,44 @@ function toggleSidebar() {
     if (sb) sb.classList.toggle('open');
     if (ma) ma.classList.toggle('sidebar-open');
     localStorage.setItem('sidebar', sb && sb.classList.contains('open') ? 'open' : 'closed');
+    updateOverlay();
 }
 
-// Restore sidebar state
+function updateOverlay() {
+    var sb = document.getElementById('sidebar');
+    var ov = document.getElementById('sidebar-overlay');
+    if (!ov || !sb) return;
+    if (sb.classList.contains('open') && window.innerWidth <= 768) {
+        ov.style.display = 'block';
+    } else {
+        ov.style.display = 'none';
+    }
+}
+
+// Restore sidebar state (desktop only)
 document.addEventListener('DOMContentLoaded', function () {
-    if (localStorage.getItem('sidebar') === 'open') {
+    // Create overlay element for mobile
+    if (!document.getElementById('sidebar-overlay')) {
+        var ov = document.createElement('div');
+        ov.id = 'sidebar-overlay';
+        ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:1035;display:none;';
+        ov.addEventListener('click', function() { toggleSidebar(); });
+        document.body.appendChild(ov);
+    }
+
+    // Create mobile hamburger button
+    if (document.getElementById('sidebar') && !document.getElementById('mobile-menu-btn')) {
+        var btn = document.createElement('button');
+        btn.id = 'mobile-menu-btn';
+        btn.className = 'mobile-menu-btn';
+        btn.innerHTML = '<i class="bi bi-list"></i>';
+        btn.setAttribute('aria-label', 'Menu');
+        btn.addEventListener('click', function() { toggleSidebar(); });
+        document.body.appendChild(btn);
+    }
+
+    // Only restore sidebar on desktop
+    if (window.innerWidth > 768 && localStorage.getItem('sidebar') === 'open') {
         var sb = document.getElementById('sidebar');
         var ma = document.getElementById('main-area');
         if (sb) sb.classList.add('open');
