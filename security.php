@@ -284,7 +284,7 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <!-- Delete Account (Danger Zone) -->
-<div class="glass-card-sm" style="max-width:600px;margin:2rem auto 0;border:1px solid var(--red);">
+<div class="glass-card-sm security-danger-zone" style="max-width:600px;margin:2rem auto 0;border:1px solid var(--red);">
     <div class="section-header">
         <i class="bi bi-exclamation-triangle-fill" style="color:var(--red);"></i>
         <h2 style="color:var(--red);">Delete Account</h2>

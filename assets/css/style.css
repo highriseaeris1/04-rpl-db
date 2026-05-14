@@ -574,7 +574,28 @@ select.form-control { cursor:pointer; }
 ::selection { background:rgba(180,190,254,0.2); color:var(--lavender); }
 
 /* --- 27. SECURITY PAGE --- */
-.security-grid { display:grid; grid-template-columns:1fr; gap:1rem; max-width:600px; margin:0 auto; }
+.security-grid {
+    display:grid; grid-template-columns:1fr; gap:1rem;
+    max-width:600px; margin:0 auto;
+}
+.security-grid .glass-card-sm,
+.security-danger-zone {
+    text-align:center;
+}
+.security-grid .form-group,
+.security-danger-zone .form-group {
+    text-align:left; max-width:320px; margin-left:auto; margin-right:auto;
+}
+.security-grid .gap-row {
+    justify-content:center;
+}
+.security-grid .btn,
+.security-danger-zone .btn {
+    margin-left:auto; margin-right:auto;
+}
+.security-grid .section-header {
+    justify-content:center; text-align:left;
+}
 .section-header {
     display:flex; align-items:center; gap:0.5rem;
     margin-bottom:1rem; padding-bottom:0.75rem;
