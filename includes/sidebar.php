@@ -44,6 +44,8 @@ $pfp_src = $admin_pfp
         <div class="profile-dropdown" id="profile-dropdown">
             <a href="profile.php"><i class="bi bi-person-gear"></i> Edit Profile</a>
             <a href="password.php"><i class="bi bi-key"></i> Change Password</a>
+            <a href="totp_setup.php"><i class="bi bi-shield-lock"></i> 2FA Setup</a>
+            <a href="settings.php"><i class="bi bi-gear"></i> Settings</a>
             <a href="logout.php" class="danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
         </div>
     </div>
@@ -61,6 +63,14 @@ $pfp_src = $admin_pfp
         <div class="sidebar-section">Admin</div>
         <a href="users.php" class="sidebar-link <?= $current_page === 'users.php' ? 'active' : '' ?>">
             <i class="bi bi-people-fill"></i><span>Admin Users</span>
+        </a>
+
+        <div class="sidebar-section">Security</div>
+        <a href="totp_setup.php" class="sidebar-link <?= $current_page === 'totp_setup.php' ? 'active' : '' ?>">
+            <i class="bi bi-shield-lock"></i><span>2FA Setup</span>
+        </a>
+        <a href="settings.php" class="sidebar-link <?= $current_page === 'settings.php' ? 'active' : '' ?>">
+            <i class="bi bi-gear"></i><span>Session Settings</span>
         </a>
 
         <div class="sidebar-section">Repository</div>

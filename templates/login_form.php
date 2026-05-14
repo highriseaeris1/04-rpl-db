@@ -40,6 +40,15 @@
             </div>
         </div>
 
+        <!-- Remember Me checkbox -->
+        <div class="form-group" style="display:flex;align-items:center;gap:0.5rem;">
+            <input type="checkbox" id="remember_me" name="remember_me" value="1"
+                   style="width:16px;height:16px;accent-color:var(--lavender);cursor:pointer;">
+            <label for="remember_me" style="font-size:0.82rem;color:var(--subtext);cursor:pointer;">
+                Remember me
+            </label>
+        </div>
+
         <button type="submit" class="btn btn-primary btn-block mt-2">
             <i class="bi bi-box-arrow-in-right"></i> Login
         </button>

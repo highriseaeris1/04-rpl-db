@@ -1,11 +1,18 @@
 <?php
 /**
- * logout.php - Destroy session and redirect to landing
+ * logout.php - Destroy session, clear remember token, and redirect
  * @package DBDashboard
  */
 
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/config/database.php';
+
 init_session();
+
+// Clear remember token from DB and cookie
+if (isset($_SESSION['admin_id'])) {
+    clear_remember_token($conn, $_SESSION['admin_id']);
+}
 
 // Clear all session data
 $_SESSION = [];
@@ -19,5 +26,6 @@ if (ini_get('session.use_cookies')) {
 }
 
 session_destroy();
+$conn->close();
 header('Location: index.php');
 exit;
