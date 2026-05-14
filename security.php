@@ -212,7 +212,7 @@ require_once __DIR__ . '/includes/header.php';
             <form method="POST">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="totp_enable">
-                <div class="form-group">
+                <div class="form-group" style="text-align:center;">
                     <label class="form-label">6-digit code from your app</label>
                     <input type="text" class="form-control totp-input" name="totp_code" placeholder="000000" maxlength="6" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code">
                 </div>
@@ -224,7 +224,7 @@ require_once __DIR__ . '/includes/header.php';
             <form method="POST">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="totp_disable">
-                <div class="form-group">
+                <div class="form-group" style="text-align:center;">
                     <label class="form-label">Current 2FA Code</label>
                     <input type="text" class="form-control totp-input" name="totp_code" placeholder="000000" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code" style="max-width:180px;">
                 </div>
