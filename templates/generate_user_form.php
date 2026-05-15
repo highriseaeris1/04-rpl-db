@@ -89,6 +89,6 @@ $db_labels = ['prod1' => 'Sprint 1', 'prod2' => 'Sprint 2', 'prod3' => 'Sprint 3
     <?php endif; ?>
 
     <div class="text-center mt-2">
-        <a href="portal.php" style="font-size:0.82rem;"><i class="bi bi-arrow-left"></i> Back to home</a>
+        <a href="landing.php" style="font-size:0.82rem;"><i class="bi bi-arrow-left"></i> Back to home</a>
     </div>
 </div>

@@ -1,3 +1,3 @@
 <?php
-header('Location: pages/portal.php');
+header('Location: pages/landing.php');
 exit;
