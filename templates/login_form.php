@@ -55,7 +55,7 @@
     </form>
 
     <div class="text-center mt-2">
-        <a href="index.php" style="font-size:0.82rem;">
+        <a href="portal.php" style="font-size:0.82rem;">
             <i class="bi bi-arrow-left"></i> Back to home
         </a>
     </div>
