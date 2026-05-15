@@ -68,7 +68,7 @@
 
 <!-- Zen Mode Typing Test -->
 <div id="zen-typing-area" class="zen-typing-hidden">
-    <div style="margin-bottom:1rem; font-size:0.85rem; display:flex; gap:1rem; justify-content:center;">
+    <div id="zen-radio-group" style="margin-bottom:1rem; font-size:0.85rem; display:flex; gap:1rem; justify-content:center;">
         <label style="cursor:pointer; color:var(--text);"><input type="radio" name="zen_mode" value="endless" checked onchange="changeZenMode(this.value)"> Endless Mode</label>
         <label style="cursor:pointer; color:var(--text);"><input type="radio" name="zen_mode" value="paragraph" onchange="changeZenMode(this.value)"> Paragraph Mode</label>
     </div>
@@ -82,9 +82,9 @@
 <script>
     // Inject dictionaries
     var ZEN_DICT = <?php echo json_encode(file(__DIR__ . '/../assets/data/typing_words.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)); ?>;
-    var ZEN_PARAGRAPH = <?php 
+    var ZEN_PARAGRAPHS = <?php 
         $para_file = __DIR__ . '/../assets/data/typing_paragraph.txt';
-        echo json_encode(file_exists($para_file) ? file_get_contents($para_file) : "The quick brown fox jumps over the lazy dog."); 
+        echo json_encode(file_exists($para_file) ? file($para_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : ["The quick brown fox jumps over the lazy dog."]); 
     ?>;
 <?php readfile(__DIR__ . '/../assets/js/zentype.js'); ?>
 </script>

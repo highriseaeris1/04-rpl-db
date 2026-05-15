@@ -1,32 +1,87 @@
 (function() {
-    // Only run on desktop
-    if (window.innerWidth <= 768) return;
-
     var area = document.getElementById('zen-typing-area');
     var textDiv = document.getElementById('zen-text');
     var statsDiv = document.getElementById('zen-stats');
     var wpmSpan = document.getElementById('zen-wpm');
     var accSpan = document.getElementById('zen-acc');
+    var radioGroup = document.getElementById('zen-radio-group');
 
     if (!area || !textDiv) return;
 
-    // Use ZEN_DICT if available, fallback to basic words
     var dict = (typeof ZEN_DICT !== 'undefined' && ZEN_DICT.length > 0) ? ZEN_DICT : ["hello", "world", "code", "database", "query", "system"];
-    var paragraphText = (typeof ZEN_PARAGRAPH !== 'undefined') ? ZEN_PARAGRAPH : "The quick brown fox jumps over the lazy dog.";
+    var paragraphList = (typeof ZEN_PARAGRAPHS !== 'undefined' && ZEN_PARAGRAPHS.length > 0) ? ZEN_PARAGRAPHS : ["The quick brown fox jumps over the lazy dog."];
+
+    var isVisible = false;
+    var currentMode = 'endless'; // default
+    var isMobile = window.innerWidth <= 768;
+
+    // Toggle button references
+    var toggleBtn = document.getElementById('zen-toggle-btn');
+    var toggleText = document.getElementById('zen-toggle-text');
+
+    if (toggleBtn) {
+        toggleBtn.style.display = 'inline-block';
+        if (isMobile) toggleText.textContent = "Show Random Quote";
+    }
+
+    // Initialize state from localStorage
+    if (localStorage.getItem('zen_typing_enabled') === '1') {
+        isVisible = true;
+    }
+
+    // ============================================
+    // MOBILE MODE LOGIC (Random Quote Viewer)
+    // ============================================
+    if (isMobile) {
+        if (radioGroup) radioGroup.style.display = 'none';
+        if (statsDiv) statsDiv.style.display = 'none';
+        
+        var refreshBtn = document.createElement('button');
+        refreshBtn.className = 'btn btn-theme btn-sm';
+        refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Roll Another';
+        refreshBtn.style.display = 'inline-block';
+        refreshBtn.style.margin = '1rem auto 0 auto';
+        refreshBtn.onclick = function(e) {
+            e.preventDefault();
+            showMobileQuote();
+        };
+        area.appendChild(refreshBtn);
+
+        function showMobileQuote() {
+            var randomQuote = paragraphList[Math.floor(Math.random() * paragraphList.length)];
+            textDiv.innerHTML = '<span style="color:var(--text);">' + randomQuote + '</span>';
+        }
+
+        window.applyZenState = function() {
+            if (isVisible) {
+                showMobileQuote();
+                area.classList.add('zen-visible');
+                if(toggleText) toggleText.textContent = "Hide Random Quote";
+            } else {
+                area.classList.remove('zen-visible');
+                if(toggleText) toggleText.textContent = "Show Random Quote";
+            }
+        };
+
+        window.toggleZenState = function() {
+            isVisible = !isVisible;
+            localStorage.setItem('zen_typing_enabled', isVisible ? '1' : '0');
+            applyZenState();
+        };
+
+        applyZenState();
+        return; // Stop execution here for mobile
+    }
+
+    // ============================================
+    // DESKTOP MODE LOGIC (Typing Test)
+    // ============================================
 
     var currentText = "";
     var chars = [];
     var currentIndex = 0;
     var startTime = 0;
     var errors = 0;
-    var isVisible = false;
-    var currentMode = 'endless'; // default
-
-    // Toggle button references
-    var toggleBtn = document.getElementById('zen-toggle-btn');
-    var toggleText = document.getElementById('zen-toggle-text');
-
-    if (toggleBtn) toggleBtn.style.display = 'inline-block';
 
     window.changeZenMode = function(mode) {
         currentMode = mode;
@@ -47,7 +102,7 @@
     function initGame(append) {
         if (!append) {
             if (currentMode === 'paragraph') {
-                currentText = paragraphText.trim();
+                currentText = paragraphList[Math.floor(Math.random() * paragraphList.length)].trim();
             } else {
                 currentText = generateWords(15);
             }
@@ -67,12 +122,10 @@
             chars.push(spaceSpan);
         }
         
-        // Build the spans (if appending, only build the new ones)
         var startIdx = append ? chars.length : 0;
         for (var i = startIdx; i < currentText.length; i++) {
             var span = document.createElement('span');
             span.className = 'zen-char';
-            // handle spaces correctly in HTML
             span.textContent = currentText[i] === ' ' ? ' ' : currentText[i];
             textDiv.appendChild(span);
             chars.push(span);
@@ -80,39 +133,29 @@
         if (!append && chars.length > 0) chars[0].classList.add('active');
     }
 
+    window.applyZenState = function() {
+        if (isVisible) {
+            if (chars.length === 0) initGame(false);
+            area.classList.add('zen-visible');
+            if(toggleText) toggleText.textContent = "Hide Typing Test";
+            textDiv.focus();
+        } else {
+            area.classList.remove('zen-visible');
+            if(toggleText) toggleText.textContent = "Show Typing Test";
+        }
+    };
+
     window.toggleZenState = function() {
         isVisible = !isVisible;
         localStorage.setItem('zen_typing_enabled', isVisible ? '1' : '0');
         applyZenState();
     };
 
-    function applyZenState() {
-        if (isVisible) {
-            if (chars.length === 0) initGame(false);
-            area.classList.add('zen-visible');
-            if(toggleText) toggleText.textContent = "Hide Typing Test";
-            // focus the area so it can immediately receive keystrokes without clicking
-            textDiv.focus();
-        } else {
-            area.classList.remove('zen-visible');
-            if(toggleText) toggleText.textContent = "Show Typing Test";
-        }
-    }
-
-    // Initialize state from localStorage
-    if (localStorage.getItem('zen_typing_enabled') === '1') {
-        isVisible = true;
-    }
     applyZenState();
 
-    // Typing logic
     document.addEventListener('keydown', function(e) {
         if (!isVisible) return;
-        
-        // Ignore modifiers like Shift, Control, Alt
         if (e.key.length > 1 && e.key !== 'Backspace') return;
-        
-        // Prevent scrolling if they press space
         if (e.key === ' ') e.preventDefault();
 
         if (e.key === 'Backspace') {
@@ -143,19 +186,14 @@
 
         currentIndex++;
 
-        // Endless mode: if we are near the end (last 10 chars), append more words!
-        if (currentIndex >= chars.length - 10) {
+        if (currentMode === 'endless' && currentIndex >= chars.length - 10) {
             initGame(true); // append true
         }
 
         if (currentIndex < chars.length) {
             chars[currentIndex].classList.add('active');
-            
-            // Keep active character visible by scrolling the text container if needed
-            // (assuming textDiv has max-height, though we didn't specify one, it wraps)
         }
 
-        // Update stats
         if (startTime > 0) {
             var minutes = (Date.now() - startTime) / 60000;
             if (minutes > 0) {
