@@ -157,14 +157,17 @@ document.addEventListener('DOMContentLoaded', function () {
     // Mobile network bar auto-hide logic
     var nb = document.getElementById('network-bubble');
     if (nb) {
+        if (window.innerWidth <= 768) {
+            nb.classList.add('mobile-visible'); // Show by default when idle
+        }
         var nbTimer = null;
         window.addEventListener('scroll', function() {
             if (window.innerWidth > 768) return;
-            nb.classList.add('mobile-visible');
+            nb.classList.remove('mobile-visible'); // Hide when scrolling
             clearTimeout(nbTimer);
             nbTimer = setTimeout(function() {
-                nb.classList.remove('mobile-visible');
-            }, 5000);
+                nb.classList.add('mobile-visible'); // Show when idle
+            }, 1000);
         }, {passive:true});
     }
 });
