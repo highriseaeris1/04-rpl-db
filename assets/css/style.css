@@ -812,9 +812,10 @@ select.form-control { cursor:pointer; }
     font-size: 1.25rem; color: var(--overlay); font-family: monospace;
     line-height: 1.6; letter-spacing: 1px; user-select: none; outline: none;
     margin-bottom: 1rem;
-    max-height: 4.8em; overflow: hidden; position: relative; scroll-behavior: smooth;
-    text-align: left; padding: 0 0.5rem;
+    max-height: 4.8em; overflow-y: auto; position: relative; scroll-behavior: smooth;
+    text-align: left; padding: 0 0.5rem; scrollbar-width: none;
 }
+.zen-typing-text::-webkit-scrollbar { display: none; }
 .zen-mode-selector {
     display: inline-flex; gap: 0.25rem; background: var(--surface-0);
     padding: 0.25rem; border-radius: var(--radius-md); border: 1px solid var(--glass);

@@ -5,6 +5,7 @@
     var wpmSpan = document.getElementById('zen-wpm');
     var accSpan = document.getElementById('zen-acc');
     var radioGroup = document.getElementById('zen-radio-group');
+    var quoteControls = document.getElementById('zen-quote-controls');
 
     if (!area || !textDiv) return;
 
@@ -24,37 +25,33 @@
         if (isMobile) toggleText.textContent = "Show Random Quote";
     }
 
-    // Initialize state from localStorage
     if (localStorage.getItem('zen_typing_enabled') === '1') {
         isVisible = true;
     }
 
+    window.rollQuote = function() {
+        var randomQuote = paragraphList[Math.floor(Math.random() * paragraphList.length)];
+        textDiv.innerHTML = '<span style="color:var(--text);">' + randomQuote + '</span>';
+        textDiv.scrollTop = 0;
+    };
+
+    function showQuoteMode() {
+        statsDiv.classList.add('hidden');
+        if (quoteControls) quoteControls.style.display = 'block';
+        textDiv.style.cursor = 'text'; // allow selecting text to copy
+        rollQuote();
+    }
+
     // ============================================
-    // MOBILE MODE LOGIC (Random Quote Viewer)
+    // MOBILE MODE LOGIC (Random Quote Viewer Only)
     // ============================================
     if (isMobile) {
         if (radioGroup) radioGroup.style.display = 'none';
-        if (statsDiv) statsDiv.style.display = 'none';
-        
-        var refreshBtn = document.createElement('button');
-        refreshBtn.className = 'btn btn-theme btn-sm';
-        refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Roll Another';
-        refreshBtn.style.display = 'inline-block';
-        refreshBtn.style.margin = '1rem auto 0 auto';
-        refreshBtn.onclick = function(e) {
-            e.preventDefault();
-            showMobileQuote();
-        };
-        area.appendChild(refreshBtn);
-
-        function showMobileQuote() {
-            var randomQuote = paragraphList[Math.floor(Math.random() * paragraphList.length)];
-            textDiv.innerHTML = '<span style="color:var(--text);">' + randomQuote + '</span>';
-        }
+        currentMode = 'quote';
 
         window.applyZenState = function() {
             if (isVisible) {
-                showMobileQuote();
+                showQuoteMode();
                 area.classList.add('zen-visible');
                 if(toggleText) toggleText.textContent = "Hide Random Quote";
             } else {
@@ -74,7 +71,7 @@
     }
 
     // ============================================
-    // DESKTOP MODE LOGIC (Typing Test)
+    // DESKTOP MODE LOGIC (Typing Test + Quote Viewer)
     // ============================================
 
     var currentText = "";
@@ -86,8 +83,14 @@
     window.changeZenMode = function(mode) {
         currentMode = mode;
         if (isVisible) {
-            initGame(false);
-            textDiv.focus();
+            if (currentMode === 'quote') {
+                showQuoteMode();
+            } else {
+                if (quoteControls) quoteControls.style.display = 'none';
+                textDiv.style.cursor = 'default';
+                initGame(false);
+                textDiv.focus();
+            }
         }
     };
 
@@ -113,11 +116,11 @@
             errors = 0;
             statsDiv.classList.add('hidden');
         } else {
-            if (currentMode === 'paragraph') return; // Do not append in paragraph mode
+            if (currentMode === 'paragraph') return;
             currentText += " " + generateWords(10);
             var spaceSpan = document.createElement('span');
             spaceSpan.className = 'zen-char';
-            spaceSpan.innerHTML = '&nbsp;'; // render trailing space before new words
+            spaceSpan.innerHTML = '&nbsp;';
             textDiv.appendChild(spaceSpan);
             chars.push(spaceSpan);
         }
@@ -135,10 +138,21 @@
 
     window.applyZenState = function() {
         if (isVisible) {
-            if (chars.length === 0) initGame(false);
             area.classList.add('zen-visible');
             if(toggleText) toggleText.textContent = "Hide Typing Test";
-            textDiv.focus();
+            
+            // Check radio button state to sync currentMode on reload
+            var selectedRadio = document.querySelector('input[name="zen_mode"]:checked');
+            if (selectedRadio) currentMode = selectedRadio.value;
+
+            if (currentMode === 'quote') {
+                showQuoteMode();
+            } else {
+                if (quoteControls) quoteControls.style.display = 'none';
+                textDiv.style.cursor = 'default';
+                if (chars.length === 0) initGame(false);
+                textDiv.focus();
+            }
         } else {
             area.classList.remove('zen-visible');
             if(toggleText) toggleText.textContent = "Show Typing Test";
@@ -168,7 +182,7 @@
     }
 
     document.addEventListener('keydown', function(e) {
-        if (!isVisible) return;
+        if (!isVisible || currentMode === 'quote') return;
 
         // Shift + Enter to randomly roll / reset
         if (e.key === 'Enter' && e.shiftKey) {

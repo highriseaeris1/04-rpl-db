@@ -72,11 +72,15 @@
         <div class="zen-mode-selector">
             <label>
                 <input type="radio" name="zen_mode" value="endless" checked onchange="changeZenMode(this.value)">
-                <span>Endless Mode</span>
+                <span>Endless</span>
             </label>
             <label>
                 <input type="radio" name="zen_mode" value="paragraph" onchange="changeZenMode(this.value)">
-                <span>Paragraph Mode</span>
+                <span>Paragraph</span>
+            </label>
+            <label>
+                <input type="radio" name="zen_mode" value="quote" onchange="changeZenMode(this.value)">
+                <span>Quote Viewer</span>
             </label>
         </div>
     </div>
@@ -84,6 +88,9 @@
     <div class="zen-typing-stats text-sm text-muted hidden" id="zen-stats">
         WPM: <span id="zen-wpm" style="color:var(--text)">0</span> &middot; 
         Acc: <span id="zen-acc" style="color:var(--text)">100%</span>
+    </div>
+    <div id="zen-quote-controls" style="display:none; text-align:center; margin-top:1rem;">
+        <button class="btn btn-theme btn-sm" onclick="rollQuote()"><i class="bi bi-arrow-clockwise"></i> Roll Another</button>
     </div>
 </div>
 
