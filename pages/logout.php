@@ -27,5 +27,5 @@ if (ini_get('session.use_cookies')) {
 
 session_destroy();
 $conn->close();
-header('Location: index.php');
+header('Location: landing.php');
 exit;
