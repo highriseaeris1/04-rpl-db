@@ -68,9 +68,17 @@
 
 <!-- Zen Mode Typing Test -->
 <div id="zen-typing-area" class="zen-typing-hidden">
-    <div id="zen-radio-group" style="margin-bottom:1rem; font-size:0.85rem; display:flex; gap:1rem; justify-content:center;">
-        <label style="cursor:pointer; color:var(--text);"><input type="radio" name="zen_mode" value="endless" checked onchange="changeZenMode(this.value)"> Endless Mode</label>
-        <label style="cursor:pointer; color:var(--text);"><input type="radio" name="zen_mode" value="paragraph" onchange="changeZenMode(this.value)"> Paragraph Mode</label>
+    <div id="zen-radio-group" style="margin-bottom:1rem; display:flex; justify-content:center;">
+        <div class="zen-mode-selector">
+            <label>
+                <input type="radio" name="zen_mode" value="endless" checked onchange="changeZenMode(this.value)">
+                <span>Endless Mode</span>
+            </label>
+            <label>
+                <input type="radio" name="zen_mode" value="paragraph" onchange="changeZenMode(this.value)">
+                <span>Paragraph Mode</span>
+            </label>
+        </div>
     </div>
     <div class="zen-typing-text" id="zen-text" tabindex="0"></div>
     <div class="zen-typing-stats text-sm text-muted hidden" id="zen-stats">

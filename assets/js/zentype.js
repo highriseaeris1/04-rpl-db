@@ -153,8 +153,30 @@
 
     applyZenState();
 
+    function updateScroll() {
+        if (currentIndex < chars.length) {
+            var activeChar = chars[currentIndex];
+            var lineHeight = parseFloat(window.getComputedStyle(textDiv).lineHeight) || 24;
+            var offset = activeChar.offsetTop;
+            // Scroll down if active character moves past the second line
+            if (offset > lineHeight * 1.5) {
+                textDiv.scrollTop = offset - lineHeight;
+            } else {
+                textDiv.scrollTop = 0;
+            }
+        }
+    }
+
     document.addEventListener('keydown', function(e) {
         if (!isVisible) return;
+
+        // Shift + Enter to randomly roll / reset
+        if (e.key === 'Enter' && e.shiftKey) {
+            e.preventDefault();
+            initGame(false);
+            return;
+        }
+
         if (e.key.length > 1 && e.key !== 'Backspace') return;
         if (e.key === ' ') e.preventDefault();
 
@@ -165,6 +187,7 @@
                 var char = chars[currentIndex];
                 if (char.classList.contains('incorrect')) errors--; 
                 char.className = 'zen-char active';
+                updateScroll();
             }
             return;
         }
@@ -192,6 +215,7 @@
 
         if (currentIndex < chars.length) {
             chars[currentIndex].classList.add('active');
+            updateScroll();
         }
 
         if (startTime > 0) {
