@@ -219,8 +219,8 @@ try {
         echo json_encode(['ok' => true]);
 
     } elseif ($action === 'reset') {
-        // Read schema from database.txt in the main project
-        $schema_path = '[REDACTED]Distrobox/Arch-College/Proyek-Rekayasa-Perangkat-Lunak/database.txt';
+        // Read schema from database.txt in the local repository
+        $schema_path = __DIR__ . '/../database.txt';
         if (!file_exists($schema_path)) {
             echo json_encode(['ok' => false, 'error' => 'Schema file not found']);
             exit;

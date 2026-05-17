@@ -1,0 +1,311 @@
+-- ============================================================
+-- DATABASE: catatan_kehadiran
+-- Sistem Presensi Kehadiran Pegawai Desa
+-- ============================================================
+--
+-- DESKRIPSI SKEMA
+-- ===============
+-- Database ini terdiri dari 6 tabel yang saling berelasi:
+--
+--   jabatan ──< pegawai ──< presensi
+--                  │
+--   users ─────────┘──< logbook
+--                  └──< pengajuan_izin
+--
+-- 1. users           : Kredensial login (username, password, role).
+-- 2. jabatan         : Data jabatan/tunjangan pegawai.
+-- 3. pegawai         : Data identitas pegawai (NIP, nama, jabatan).
+--                      SEMUA pengguna (Admin, Kades, Pegawai) memiliki
+--                      record di tabel ini.
+-- 4. presensi        : Catatan kehadiran harian per pegawai.
+-- 5. logbook         : Catatan kegiatan harian (Sprint 2).
+-- 6. pengajuan_izin  : Pengajuan cuti/sakit/izin dinas (Sprint 2).
+--
+-- RELASI ANTAR TABEL
+-- ==================
+--
+--  ┌──────────┐       ┌──────────┐       ┌──────────────┐       ┌──────────────┐
+--  │  users   │ 1──1  │ jabatan  │ 1──N  │   pegawai    │ 1──N  │   presensi   │
+--  ├──────────┤       ├──────────┤       ├──────────────┤       ├──────────────┤
+--  │ id_user  │◄──┐   │id_jabatan│◄──┐   │ id_pegawai   │◄──┐   │ id_presensi  │
+--  │ username │   │   │nama_jab  │   │   │ nip          │   │   │ id_pegawai   │
+--  │ password │   │   └──────────┘   │   │ nama         │   │   │ tanggal      │
+--  │ role     │   │                  │   │ id_jabatan   │───┘   │ jam_masuk    │
+--  └──────────┘   └──────────────────│───│ id_user      │       │ jam_pulang   │
+--                                    │   └──────────────┘       │ status       │
+--                                    │          │               └──────────────┘
+--                                    │          │
+--                                    │   ┌──────┴───────┐
+--                                    │   │              │
+--                               ┌────┴───┴──┐   ┌──────┴────────┐
+--                               │  logbook  │   │pengajuan_izin │
+--                               ├───────────┤   ├───────────────┤
+--                               │id_logbook │   │ id_izin       │
+--                               │id_pegawai │   │ id_pegawai    │
+--                               │tanggal    │   │ jenis_izin    │
+--                               │uraian_keg │   │ tgl_mulai     │
+--                               └───────────┘   │ tgl_selesai   │
+--                                               │ keterangan    │
+--                                               │ status_valid  │
+--                                               └───────────────┘
+--
+-- PENJELASAN KOLOM PENTING
+-- ========================
+--
+-- NIP (Nomor Induk Pegawai):
+--   - Terletak di tabel `pegawai`, kolom `nip` (VARCHAR 20).
+--   - Merupakan identitas resmi pegawai desa (bukan primary key).
+--   - Primary key tabel pegawai adalah `id_pegawai` (auto-increment).
+--   - NIP diinput oleh Admin saat menambahkan data pegawai baru.
+--   - Semua role (Admin, Kades, Pegawai) memiliki NIP di tabel ini.
+--
+-- Jabatan:
+--   - Tabel `jabatan` menyimpan daftar jabatan (Kepala Desa, Sekretaris, dll).
+--   - Kolom `id_jabatan` di tabel `pegawai` adalah FK ke tabel ini.
+--   - Satu jabatan bisa dimiliki oleh banyak pegawai.
+--
+-- Role (Peran Pengguna):
+--   - Disimpan di tabel `users`, kolom `role` (ENUM).
+--   - Ada 3 role: 'Admin', 'Kades', 'Pegawai'.
+--   - Admin   → mengelola data pegawai (CRUD).
+--   - Kades   → melihat laporan/riwayat kehadiran seluruh pegawai.
+--   - Pegawai → melakukan absen masuk dan absen pulang harian.
+--
+-- Password:
+--   - Di-hash menggunakan MD5 (untuk keperluan pembelajaran).
+--   - Disimpan di tabel `users`, kolom `password` (VARCHAR 255).
+--
+-- Status Presensi:
+--   - Disimpan di tabel `presensi`, kolom `status` (VARCHAR 20).
+--   - Nilai: 'Tepat Waktu' jika absen masuk <= 07:00:00,
+--            'Terlambat' jika absen masuk > 07:00:00.
+--
+-- ON DELETE CASCADE:
+--   - Jika user dihapus → pegawai terkait ikut terhapus.
+--   - Jika pegawai dihapus → semua presensi, logbook, dan
+--     pengajuan_izin terkait ikut terhapus.
+--   - Jika jabatan dihapus → pegawai terkait di-SET NULL.
+--
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS catatan_kehadiran
+  DEFAULT CHARACTER SET utf8mb4
+  DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE catatan_kehadiran;
+
+-- ============================================================
+-- TABEL 1: users
+-- Menyimpan kredensial login pengguna sistem.
+-- Setiap pengguna memiliki satu role (Admin/Kades/Pegawai).
+-- Referensi: PDF Halaman 19 - Data Dictionary Tabel Users
+-- ============================================================
+CREATE TABLE IF NOT EXISTS users (
+    id_user  INT AUTO_INCREMENT PRIMARY KEY,   -- PK, auto-increment
+    username VARCHAR(50) UNIQUE NOT NULL,       -- Username unik untuk login
+    password VARCHAR(255) NOT NULL,             -- Password (hash MD5)
+    role     ENUM('Admin', 'Kades', 'Pegawai') NOT NULL  -- Hak akses
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABEL 2: jabatan
+-- Menyimpan daftar jabatan/tunjangan pegawai desa.
+-- Referensi: PDF Halaman 18 - Entitas #3 (jabatan)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS jabatan (
+    id_jabatan   INT AUTO_INCREMENT PRIMARY KEY,  -- PK, auto-increment
+    nama_jabatan VARCHAR(100) NOT NULL             -- Nama jabatan
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABEL 3: pegawai
+-- Menyimpan data identitas pegawai desa.
+-- Kolom `nip` berisi Nomor Induk Pegawai (identitas resmi).
+-- Kolom `id_jabatan` menghubungkan pegawai ke jabatannya.
+-- Kolom `id_user` menghubungkan pegawai ke akun login-nya.
+-- SEMUA role (Admin, Kades, Pegawai) memiliki record di sini.
+-- Referensi: PDF Halaman 20 - Data Dictionary Tabel Pegawai
+-- ============================================================
+CREATE TABLE IF NOT EXISTS pegawai (
+    id_pegawai INT AUTO_INCREMENT PRIMARY KEY,  -- PK, auto-increment
+    nip        VARCHAR(20) NOT NULL,            -- Nomor Induk Pegawai
+    nama       VARCHAR(100) NOT NULL,           -- Nama lengkap pegawai
+    id_jabatan INT DEFAULT NULL,                -- FK ke tabel jabatan
+    id_user    INT,                             -- FK ke tabel users
+    foto_profil VARCHAR(255) DEFAULT NULL,      -- Path foto profil kustom
+    FOREIGN KEY (id_jabatan) REFERENCES jabatan(id_jabatan) ON DELETE SET NULL,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABEL 4: presensi
+-- Menyimpan catatan kehadiran harian setiap pegawai.
+-- Satu pegawai memiliki maksimal satu record per tanggal.
+-- Referensi: PDF Halaman 21 - Data Dictionary Tabel Presensi
+-- ============================================================
+CREATE TABLE IF NOT EXISTS presensi (
+    id_presensi INT AUTO_INCREMENT PRIMARY KEY, -- PK, auto-increment
+    id_pegawai  INT NOT NULL,                   -- FK ke tabel pegawai
+    tanggal     DATE NOT NULL,                  -- Tanggal presensi
+    jam_masuk   TIME DEFAULT NULL,              -- Waktu absen masuk
+    jam_pulang  TIME DEFAULT NULL,              -- Waktu absen pulang
+    status      VARCHAR(20) DEFAULT 'Hadir',    -- 'Tepat Waktu' / 'Terlambat'
+    status_pulang VARCHAR(20) DEFAULT NULL,     -- 'Tepat Waktu' / 'Lebih Dulu' / 'Otomatis'
+    foto_selfie VARCHAR(255) DEFAULT NULL,      -- Path foto selfie
+    lat         DECIMAL(10,8) DEFAULT NULL,     -- Latitude
+    lng         DECIMAL(11,8) DEFAULT NULL,     -- Longitude
+    metode_absen VARCHAR(50) DEFAULT NULL,      -- 'QR', 'WebAuthn', dll
+    FOREIGN KEY (id_pegawai) REFERENCES pegawai(id_pegawai) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABEL 5: logbook (Sprint 2 - Struktur disiapkan)
+-- Catatan kegiatan harian pegawai.
+-- Referensi: PDF Halaman 22 - Data Dictionary Tabel Logbook
+-- ============================================================
+CREATE TABLE IF NOT EXISTS logbook (
+    id_logbook      INT AUTO_INCREMENT PRIMARY KEY, -- PK, auto-increment
+    id_pegawai      INT NOT NULL,                   -- FK ke tabel pegawai
+    tanggal         DATE NOT NULL,                  -- Tanggal kegiatan
+    uraian_kegiatan TEXT NOT NULL,                   -- Deskripsi pekerjaan
+    FOREIGN KEY (id_pegawai) REFERENCES pegawai(id_pegawai) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABEL 6: pengajuan_izin (Sprint 2 - Struktur disiapkan)
+-- Data pengajuan cuti/sakit/izin dinas pegawai.
+-- Referensi: PDF Halaman 23 - Data Dictionary Tabel Pengajuan Izin
+-- ============================================================
+CREATE TABLE IF NOT EXISTS pengajuan_izin (
+    id_izin          INT AUTO_INCREMENT PRIMARY KEY,                  -- PK
+    id_pegawai       INT NOT NULL,                                    -- FK
+    jenis_izin       ENUM('Sakit', 'Cuti', 'Izin Dinas') NOT NULL,   -- Jenis
+    tanggal_mulai    DATE NOT NULL,                                   -- Mulai
+    tanggal_selesai  DATE NOT NULL,                                   -- Selesai
+    keterangan       TEXT,                                            -- Alasan
+    status_validasi  ENUM('Pending', 'Disetujui', 'Ditolak')         -- Status
+                     NOT NULL DEFAULT 'Pending',
+    FOREIGN KEY (id_pegawai) REFERENCES pegawai(id_pegawai) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABEL 7: app_settings (Sprint 2 Security)
+-- Pengaturan global keamanan presensi
+-- setting_key yang ada: qr_login, selfie_validation, location_logging, webauthn, qr_refresh_duration, last_data_update, jam_masuk_batas, jam_pulang_mulai
+-- ============================================================
+CREATE TABLE IF NOT EXISTS app_settings (
+    setting_key VARCHAR(50) PRIMARY KEY,
+    setting_value VARCHAR(255) NOT NULL DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABEL 8: qr_tokens (Sprint 2 Security)
+-- Token QR global dinamis
+-- ============================================================
+CREATE TABLE IF NOT EXISTS qr_tokens (
+    id_token INT AUTO_INCREMENT PRIMARY KEY,
+    token VARCHAR(64) UNIQUE NOT NULL,
+    created_at DATETIME NOT NULL,
+    is_used TINYINT(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABEL 9: webauthn_credentials (Sprint 2 Security)
+-- Kredensial unik device per user
+-- ============================================================
+CREATE TABLE IF NOT EXISTS webauthn_credentials (
+    id_user INT PRIMARY KEY,
+    credential_id TEXT NOT NULL,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- DATA JABATAN
+-- Daftar jabatan struktural pemerintah desa.
+-- Setiap jabatan bisa dimiliki oleh lebih dari satu pegawai.
+-- Kolom id_jabatan digunakan sebagai FK di tabel pegawai.
+-- ============================================================
+-- id_jabatan | nama_jabatan       | Keterangan
+-- -----------|--------------------|------------------------------------------
+-- 1          | Kepala Desa        | Pemimpin tertinggi pemerintahan desa
+-- 2          | Sekretaris Desa    | Koordinator administrasi & tata usaha desa
+-- 3          | Kaur Umum          | Kepala Urusan Umum & pelayanan
+-- 4          | Kaur Keuangan      | Kepala Urusan Keuangan & anggaran desa
+-- 5          | Kasi Pemerintahan  | Kepala Seksi urusan pemerintahan & hukum
+-- 6          | Kasi Kesejahteraan | Kepala Seksi urusan sosial & kesejahteraan
+-- 7          | Staf               | Staf pelaksana umum (default untuk pegawai biasa)
+-- ============================================================
+INSERT INTO jabatan (nama_jabatan) VALUES
+('Kepala Desa'),        -- id_jabatan = 1 | Pemimpin tertinggi desa
+('Sekretaris Desa'),    -- id_jabatan = 2 | Koordinator administrasi desa
+('Kaur Umum'),          -- id_jabatan = 3 | Kepala Urusan Umum
+('Kaur Keuangan'),      -- id_jabatan = 4 | Kepala Urusan Keuangan
+('Kasi Pemerintahan'),  -- id_jabatan = 5 | Kepala Seksi Pemerintahan
+('Kasi Kesejahteraan'), -- id_jabatan = 6 | Kepala Seksi Kesejahteraan
+('Staf');               -- id_jabatan = 7 | Staf pelaksana umum
+
+-- ============================================================
+-- DATA PENGGUNA
+-- ============================================================
+-- id_user | username  | role     | password
+-- --------|-----------|----------|---------------------------
+-- 1       | admin     | Admin    | (lihat di bawah)
+-- 2       | kades     | Kades    | (lihat di bawah)
+-- 3       | pegawai1  | Pegawai  | pegawai123
+-- 4       | ibnu      | Pegawai  | noot002
+-- 5       | dean      | Pegawai  | redwinters
+-- 6       | xea      | Pegawai  | novellea109
+-- 7       | kades2    | Kades    | kades2
+-- ============================================================
+INSERT INTO users (username, password, role) VALUES
+('admin',    MD5('e9ZK3f4QtS4snHztRNhRhoSihStc4FqRfhxr9VFuHf9biJJPQP3HZdi2cbe9St7g'), 'Admin'),
+('kades',    MD5('RQdy4XJDkCwwCmKrrRpSVsgwyjm3UJRHkvqEuKYUqzSUadx3skoL3F9YSH2FP9QH'), 'Kades'),
+('pegawai1', MD5('pegawai123'),   'Pegawai'),
+('ibnu',     MD5('noot002'),      'Admin'),
+('dean',     MD5('redwinters'),   'Admin'),
+('xea',     MD5('novellea109'),  'Admin'),
+('kades2',  MD5('kades2'),       'Kades');
+
+-- ============================================================
+-- DATA PEGAWAI
+-- Semua user (Admin, Kades, Pegawai) memiliki record pegawai.
+-- Kolom id_jabatan mengacu ke tabel jabatan.
+-- ============================================================
+-- id_pegawai | nip        | nama           | id_jabatan | id_user
+-- -----------|------------|----------------|------------|--------
+-- 1          | 198503001  | Admin          | 3 (Kaur)   | 1
+-- 2          | 197801001  | Kades          | 1 (Kades)  | 2
+-- 3          | 19800101   | Fufufafa       | 7 (Staf)   | 3
+-- 4          | 200501001  | Ibnu R         | 7 (Staf)   | 4
+-- 5          | 200502001  | Dean P         | 7 (Staf)   | 5
+-- 6          | 200503001  | Kira Xea       | 7 (Staf)   | 6
+-- 7          | 200504001  | Kades 2        | 1 (Kades)  | 7
+-- ============================================================
+INSERT INTO pegawai (nip, nama, id_jabatan, id_user) VALUES
+('198503001', 'Admin',         3, 1),
+('197801001', 'Kades',         1, 2),
+('19800101',  'Fufufafa',      7, 3),
+('200501001', 'Ibnu R',        7, 4),
+('200502001', 'Dean P',        7, 5),
+('200503001', 'Kira Xea',      7, 6),
+('200504001', 'Kades 2',       1, 7);
+
+-- ============================================================
+-- DATA DUMMY PRESENSI (untuk testing)
+-- Beberapa hari kehadiran pegawai sebagai contoh.
+-- ============================================================
+INSERT INTO presensi (id_pegawai, tanggal, jam_masuk, jam_pulang, status) VALUES
+-- 5 Mei 2026
+(3, '2026-05-05', '06:48:00', '16:02:00', 'Tepat Waktu'),
+(4, '2026-05-05', '06:55:00', '16:10:00', 'Tepat Waktu'),
+(5, '2026-05-05', '07:12:00', '16:05:00', 'Terlambat'),
+(6, '2026-05-05', '06:50:00', '16:00:00', 'Tepat Waktu'),
+-- 6 Mei 2026
+(3, '2026-05-06', '07:15:00', '16:30:00', 'Terlambat'),
+(4, '2026-05-06', '06:45:00', '16:00:00', 'Tepat Waktu'),
+(5, '2026-05-06', '06:58:00', '16:15:00', 'Tepat Waktu'),
+(6, '2026-05-06', '06:52:00', '16:05:00', 'Tepat Waktu'),
+-- 7 Mei 2026
+(3, '2026-05-07', '06:50:00', '16:00:00', 'Tepat Waktu'),
+(4, '2026-05-07', '06:40:00', NULL,       'Tepat Waktu'),
+(5, '2026-05-07', '07:05:00', NULL,       'Terlambat');
