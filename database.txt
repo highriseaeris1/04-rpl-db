@@ -88,12 +88,7 @@
 --
 -- ============================================================
 
-DROP DATABASE IF EXISTS catatan_kehadiran;
-CREATE DATABASE IF NOT EXISTS catatan_kehadiran
-  DEFAULT CHARACTER SET utf8mb4
-  DEFAULT COLLATE utf8mb4_unicode_ci;
-
-USE catatan_kehadiran;
+-- Schema will be executed inside the connected database.
 
 -- ============================================================
 -- TABEL 1: users
@@ -198,6 +193,16 @@ CREATE TABLE IF NOT EXISTS app_settings (
     setting_key VARCHAR(50) PRIMARY KEY,
     setting_value VARCHAR(255) NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO app_settings (setting_key, setting_value) VALUES
+('qr_login', '1'),
+('selfie_validation', '1'),
+('location_logging', '1'),
+('webauthn', '0'),
+('qr_refresh_duration', '30'),
+('last_data_update', '0'),
+('jam_masuk_batas', '07:00'),
+('jam_pulang_mulai', '16:00');
 
 -- ============================================================
 -- TABEL 8: qr_tokens (Sprint 2 Security)
