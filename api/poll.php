@@ -24,6 +24,8 @@ if (!isset($_SESSION['admin_id'])) {
     echo json_encode(['changes' => [], 'server_time' => time()]);
     exit;
 }
+// Lepaskan lock session agar request CRUD tidak tertahan (hanging)
+session_write_close();
 
 $db_short = $_POST['db'] ?? '';
 $table    = $_POST['table'] ?? '';
