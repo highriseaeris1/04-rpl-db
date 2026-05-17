@@ -234,7 +234,11 @@ try {
         }
 
         $sql_content = file_get_contents($real_path);
-        // Replace the original database name with the target
+        // Remove CREATE DATABASE and USE statements to prevent permission errors
+        $sql_content = preg_replace('/CREATE DATABASE[^;]+;/i', '', $sql_content);
+        $sql_content = preg_replace('/USE[^;]+;/i', '', $sql_content);
+        
+        // Replace the original database name with the target (just in case it is still mentioned somewhere else)
         $sql_content = str_replace('catatan_kehadiran', $db_name, $sql_content);
 
         // Disable FK checks, drop all tables, then run schema
