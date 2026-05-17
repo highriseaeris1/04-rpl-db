@@ -173,7 +173,7 @@ function saveRow(btn) {
         data.append('col_' + inp.name, inp.value);
     });
 
-    fetch('api/table_edit.php', { method: 'POST', body: data })
+    fetch('../api/table_edit.php', { method: 'POST', body: data })
         .then(function (r) { return r.json(); })
         .then(function (j) {
             if (j.ok) {
@@ -202,7 +202,7 @@ function deleteRow(btn) {
     data.append('pk_col', PK_COL);
     data.append('pk_val', pk);
 
-    fetch('api/table_edit.php', { method: 'POST', body: data })
+    fetch('../api/table_edit.php', { method: 'POST', body: data })
         .then(function (r) { return r.json(); })
         .then(function (j) {
             if (j.ok) tr.remove();
@@ -218,7 +218,7 @@ function submitAddRow(e) {
     data.append('csrf_token', CSRF);
     data.append('action', 'insert');
 
-    fetch('api/table_edit.php', { method: 'POST', body: data })
+    fetch('../api/table_edit.php', { method: 'POST', body: data })
         .then(function (r) { return r.json(); })
         .then(function (j) {
             if (j.ok) {
@@ -247,7 +247,7 @@ function executeReset() {
     data.append('db', DB_SHORT);
     data.append('action', 'reset');
 
-    fetch('api/table_edit.php', { method: 'POST', body: data })
+    fetch('../api/table_edit.php', { method: 'POST', body: data })
         .then(function (r) { return r.json(); })
         .then(function (j) {
             if (j.ok) {
@@ -267,7 +267,7 @@ function pollChanges() {
     data.append('table', TABLE);
     data.append('since', lastPoll);
 
-    fetch('api/poll.php', { method: 'POST', body: data })
+    fetch('../api/poll.php', { method: 'POST', body: data })
         .then(function (r) { return r.json(); })
         .then(function (j) {
             if (j.changes && j.changes.length > 0) {
