@@ -66,6 +66,10 @@ $show_sidebar = $show_sidebar ?? false;
         }
         h.setAttribute('data-theme', theme);
         
+        // Sinkronisasi dengan Bootstrap 5.3
+        var bsTheme = theme === 'xea' ? 'dark' : theme;
+        h.setAttribute('data-bs-theme', bsTheme);
+        
         // Prevent Dark Reader extension from ruining dark/xea themes
         if (theme === 'dark' || theme === 'xea') {
             document.write('<meta name="darkreader-lock" id="darkreader-lock-meta">');
