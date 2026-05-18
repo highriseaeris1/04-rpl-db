@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS pegawai (
     nama       VARCHAR(100) NOT NULL,           -- Nama lengkap pegawai
     id_jabatan INT DEFAULT NULL,                -- FK ke tabel jabatan
     id_user    INT,                             -- FK ke tabel users
-    foto_profil VARCHAR(255) DEFAULT NULL,      -- Path foto profil kustom
+    foto_profil LONGTEXT DEFAULT NULL,           -- Base64 foto profil
     FOREIGN KEY (id_jabatan) REFERENCES jabatan(id_jabatan) ON DELETE SET NULL,
     FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
