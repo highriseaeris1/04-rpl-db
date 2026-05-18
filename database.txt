@@ -147,7 +147,7 @@ CREATE TABLE IF NOT EXISTS presensi (
     jam_pulang  TIME DEFAULT NULL,              -- Waktu absen pulang
     status      VARCHAR(20) DEFAULT 'Hadir',    -- 'Tepat Waktu' / 'Terlambat'
     status_pulang VARCHAR(20) DEFAULT NULL,     -- 'Tepat Waktu' / 'Lebih Dulu' / 'Otomatis'
-    foto_selfie VARCHAR(255) DEFAULT NULL,      -- Path foto selfie
+    foto_selfie LONGTEXT DEFAULT NULL,          -- Base64 foto selfie
     lat         DECIMAL(10,8) DEFAULT NULL,     -- Latitude
     lng         DECIMAL(11,8) DEFAULT NULL,     -- Longitude
     metode_absen VARCHAR(50) DEFAULT NULL,      -- 'QR', 'WebAuthn', dll
